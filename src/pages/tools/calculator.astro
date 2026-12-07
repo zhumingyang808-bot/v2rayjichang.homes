@@ -1,0 +1,203 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS } from '../../data/brands';
+
+const comparableBrands = BRANDS.filter((b) => b.entryTrafficGb !== null);
+---
+
+<BaseLayout
+  title="机场套餐性价比计算器：每GB真实单价与节点倍率折算工具"
+  description="免费在线计算 V2Ray 机场套餐每 GB 真实单价、节点倍率折算与月付 vs 不限时方案对比，帮您识别虚标流量与高倍率套餐。"
+>
+  <section class="atlas-dark page-banner">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <span>性价比测算</span></div>
+      <h1>机场套餐性价比计算器：每 GB 真实单价与倍率折算</h1>
+      <p class="banner-desc">
+        表面标价低不等于实际便宜。输入套餐金额、标称流量、折扣率与常用节点倍率，即可算出每 GB 真实可用成本。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container calc-grid">
+      <div class="calc-panel">
+        <h2>自定义套餐精算</h2>
+        <div class="form-grid">
+          <label>
+            <span>套餐标价（人民币/元）</span>
+            <input type="number" id="calc-price" value="18" min="1" step="0.1" />
+          </label>
+          <label>
+            <span>标称流量（GB）</span>
+            <input type="number" id="calc-gb" value="100" min="1" step="1" />
+          </label>
+          <label>
+            <span>优惠码折扣（例如 8 折填 0.8，无折扣填 1）</span>
+            <input type="number" id="calc-discount" value="0.85" min="0.1" max="1" step="0.05" />
+          </label>
+          <label>
+            <span>常用节点平均倍率（如 1x / 1.5x / 2x）</span>
+            <input type="number" id="calc-multiplier" value="1" min="0.1" step="0.1" />
+          </label>
+        </div>
+
+        <div class="result-cards">
+          <div class="res-box">
+            <span class="res-label">折后实付金额</span>
+            <strong class="res-val mono" id="res-paid">¥15.30</strong>
+          </div>
+          <div class="res-box">
+            <span class="res-label">折算可用流量</span>
+            <strong class="res-val mono" id="res-real-gb">100.0 GB</strong>
+          </div>
+          <div class="res-box highlight">
+            <span class="res-label">真实每 GB 成本</span>
+            <strong class="res-val mono" id="res-per-gb">¥0.153 / GB</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-panel">
+        <h2>已收录品牌入门单价参考（按标称流量）</h2>
+        <div class="mini-table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>品牌</th>
+                <th>入门套餐</th>
+                <th>标称单价</th>
+                <th>优惠码</th>
+              </tr>
+            </thead>
+            <tbody>
+              {comparableBrands.slice(0, 14).map((b) => (
+                <tr>
+                  <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+                  <td class="mono">{b.entryPriceText}</td>
+                  <td class="mono">¥{(b.entryPriceNum / (b.entryTrafficGb || 1)).toFixed(3)}/GB</td>
+                  <td class="mono">{b.couponCode ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:0.85rem;font-size:0.84rem;color:var(--text-subtle);">
+          延伸阅读：<a href="/guides/pricing-multiplier-guide/">《机场套餐价格、流量倍率与不限时方案精算指南》</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const priceEl = document.getElementById('calc-price');
+  const gbEl = document.getElementById('calc-gb');
+  const discEl = document.getElementById('calc-discount');
+  const multEl = document.getElementById('calc-multiplier');
+  const paidEl = document.getElementById('res-paid');
+  const realGbEl = document.getElementById('res-real-gb');
+  const perGbEl = document.getElementById('res-per-gb');
+
+  function updateCalc() {
+    if (
+      !(priceEl instanceof HTMLInputElement) ||
+      !(gbEl instanceof HTMLInputElement) ||
+      !(discEl instanceof HTMLInputElement) ||
+      !(multEl instanceof HTMLInputElement)
+    ) return;
+    const price = Math.max(0.01, parseFloat(priceEl.value) || 0);
+    const gb = Math.max(1, parseFloat(gbEl.value) || 1);
+    const disc = Math.min(1, Math.max(0.1, parseFloat(discEl.value) || 1));
+    const mult = Math.max(0.1, parseFloat(multEl.value) || 1);
+
+    const paid = price * disc;
+    const realGb = gb / mult;
+    const perGb = paid / realGb;
+
+    if (paidEl) paidEl.textContent = `¥${paid.toFixed(2)}`;
+    if (realGbEl) realGbEl.textContent = `${realGb.toFixed(1)} GB`;
+    if (perGbEl) perGbEl.textContent = `¥${perGb.toFixed(3)} / GB`;
+  }
+
+  [priceEl, gbEl, discEl, multEl].forEach((el) => el?.addEventListener('input', updateCalc));
+  updateCalc();
+</script>
+
+<style>
+  .page-banner { padding: 2.5rem 0; }
+  .breadcrumb { font-size: 0.82rem; color: var(--color-muted); margin-bottom: 0.75rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-banner h1 { margin: 0 0 0.75rem; font-size: clamp(1.6rem, 2.5vw, 2.15rem); }
+  .banner-desc { margin: 0; max-width: 72ch; color: var(--color-muted); }
+  .section { padding: 2.5rem 0; }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .calc-panel {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-sm);
+    padding: 1.5rem;
+  }
+  .calc-panel h2 { margin: 0 0 1.25rem; font-size: 1.2rem; border-bottom: 2px solid var(--color-ink); padding-bottom: 0.4rem; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+  }
+  .form-grid input {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-mono);
+    font-size: 0.98rem;
+  }
+  .result-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .res-box {
+    background-color: var(--color-paper);
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-xs);
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.25rem;
+  }
+  .res-box.highlight {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent);
+  }
+  .res-label { font-size: 0.76rem; color: var(--color-ink-muted); }
+  .res-val { font-size: 1.15rem; color: var(--color-ink); }
+  .mini-table-wrap { overflow-x: auto; }
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .mini-table th, .mini-table td {
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid var(--color-muted);
+    text-align: left;
+  }
+  .mini-table th { background-color: var(--color-paper); }
+  @media (max-width: 960px) {
+    .calc-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .form-grid, .result-cards { grid-template-columns: 1fr; }
+  }
+</style>

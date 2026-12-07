@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const wikiPosts = (await getCollection('wiki')).sort((a, b) =>
+  a.data.archiveCode.localeCompare(b.data.archiveCode)
+);
+---
+
+<BaseLayout
+  title="V2Ray知识库目录：20篇协议原理、客户端教程与排障专题"
+  description="完整收录 20 篇 V2Ray、Xray、VMess、VLESS Reality、Trojan、Shadowsocks 协议解析、客户端安装导入与网络故障排查独立文章。"
+>
+  <section class="atlas-dark page-head">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <span>知识库总览</span></div>
+      <h1>V2Ray 技术知识库目录：协议原理、客户端教程与排障（{wikiPosts.length} 篇）</h1>
+      <p class="head-desc">每篇文章均配备 Answer-First 核心结论、结构化目录、FAQ 与上下文内链。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="wiki-grid">
+        {wikiPosts.map((w) => (
+          <article class="wiki-card">
+            <div class="wiki-meta mono">
+              <span class="badge badge-ink">{w.data.archiveCode}</span>
+              <span class="badge badge-accent">{w.data.category}</span>
+              <span>{w.data.readingTime}</span>
+            </div>
+            <h2><a href={`/wiki/${w.id}/`}>{w.data.title}</a></h2>
+            <p>{w.data.description}</p>
+            <a href={`/wiki/${w.id}/`} class="wiki-more">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head { padding: 2.5rem 0; }
+  .breadcrumb { font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.75rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-head h1 { margin: 0 0 0.7rem; font-size: clamp(1.6rem, 2.5vw, 2.15rem); }
+  .head-desc { margin: 0; max-width: 72ch; color: var(--color-muted); }
+  .section { padding: 2.5rem 0; }
+  .wiki-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
+  .wiki-card {
+    background: var(--color-surface); border: 1px solid var(--color-ink);
+    padding: 1.35rem; display: flex; flex-direction: column; gap: 0.65rem;
+  }
+  .wiki-meta { display: flex; align-items: center; gap: 0.45rem; font-size: 0.76rem; color: var(--color-ink-subtle); flex-wrap: wrap; }
+  .wiki-card h2 { margin: 0; font-size: 1.15rem; }
+  .wiki-card h2 a { color: var(--color-ink); }
+  .wiki-card h2 a:hover { color: var(--color-accent); }
+  .wiki-card p { margin: 0; font-size: 0.88rem; color: var(--color-ink-muted); }
+  .wiki-more { margin-top: auto; font-weight: 700; font-size: 0.88rem; }
+  @media (max-width: 768px) { .wiki-grid { grid-template-columns: 1fr; } }
+</style>

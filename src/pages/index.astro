@@ -1,0 +1,1396 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroAtlasMap from '../components/HeroAtlasMap.astro';
+import TopologyMap from '../components/TopologyMap.astro';
+import TransitDiagram from '../components/TransitDiagram.astro';
+import { BRANDS, TOP_SIX_BRANDS } from '../data/brands';
+import { SITE_META } from '../data/navigation';
+
+const allWiki = (await getCollection('wiki')).sort((a, b) =>
+  a.data.archiveCode.localeCompare(b.data.archiveCode)
+);
+
+const v2rayArticles = allWiki.filter((p) => p.data.hub === 'v2ray');
+const leadTechArticle = v2rayArticles.find((p) => p.id === 'v2ray-vs-xray-vs-v2fly') ?? v2rayArticles[0];
+const otherTechArticles = v2rayArticles.filter((p) => p.id !== leadTechArticle?.id);
+
+const tutorialArticles = allWiki.filter((p) => p.data.hub === 'tutorials');
+const nodeArticles = allWiki.filter((p) => p.data.hub === 'nodes');
+
+const leadBrand = TOP_SIX_BRANDS[0];
+const nextFiveBrands = TOP_SIX_BRANDS.slice(1, 6);
+
+const brandGroups = [
+  { label: '#01–#06 本期精选', items: BRANDS.slice(0, 6) },
+  { label: '#07–#14 档案序列 A', items: BRANDS.slice(6, 14) },
+  { label: '#15–#22 档案序列 B', items: BRANDS.slice(14, 22) },
+  { label: '#23–#30 档案序列 C', items: BRANDS.slice(22, 30) },
+];
+
+const osPlatforms = [
+  {
+    os: 'Windows',
+    tag: 'WIN32 / X64',
+    summary: '桌面主力平台，支持 Xray-core 多核与 TUN 虚拟网卡。',
+    links: [
+      { name: 'v2rayN', href: '/clients/v2rayn/' },
+      { name: 'Clash Verge Rev', href: '/clients/clash-verge-rev/' },
+      { name: 'Hiddify', href: '/clients/hiddify/' },
+    ],
+  },
+  {
+    os: 'macOS',
+    tag: 'APPLE SILICON / INTEL',
+    summary: '兼容 Mihomo 规则分流与 Apple Silicon 原生运行。',
+    links: [
+      { name: 'Clash Verge Rev', href: '/clients/clash-verge-rev/' },
+      { name: 'Hiddify', href: '/clients/hiddify/' },
+      { name: 'Shadowrocket (M芯片)', href: '/clients/shadowrocket/' },
+    ],
+  },
+  {
+    os: 'Android',
+    tag: 'ARM64 / VPNSERVICE',
+    summary: '支持分应用绕过国内 App，兼顾续航与稳定性。',
+    links: [
+      { name: 'v2rayNG 导入教程', href: '/wiki/v2rayng-setup-guide/' },
+      { name: 'Hiddify', href: '/clients/hiddify/' },
+      { name: 'Karing', href: '/clients/karing/' },
+    ],
+  },
+  {
+    os: 'iOS / iPadOS',
+    tag: 'APP STORE',
+    summary: '一次性买断小火箭或免费 sing-box 生态客户端。',
+    links: [
+      { name: 'Shadowrocket', href: '/clients/shadowrocket/' },
+      { name: 'Karing (免费)', href: '/clients/karing/' },
+      { name: 'sing-box VT', href: '/clients/sing-box/' },
+    ],
+  },
+  {
+    os: 'Linux',
+    tag: 'X64 / ARM64',
+    summary: '桌面 GUI 与轻量级核心命令行均可稳定接入。',
+    links: [
+      { name: 'Clash Verge Rev', href: '/clients/clash-verge-rev/' },
+      { name: 'v2rayN (Avalonia)', href: '/clients/v2rayn/' },
+      { name: 'sing-box', href: '/clients/sing-box/' },
+    ],
+  },
+];
+
+const troubleshootingIndex = [
+  {
+    topic: '订阅失败',
+    symptom: '订阅更新超时、提示 Parse Error 或节点列表为空',
+    href: '/wiki/subscription-update-failed/',
+    action: '查看六步排查法 →',
+  },
+  {
+    topic: '节点超时',
+    symptom: '全部节点 Timeout、系统时间偏差或握手被重置',
+    href: '/wiki/connection-timeout-troubleshooting/',
+    action: '排查时间与端口 →',
+  },
+  {
+    topic: '连接异常',
+    symptom: 'TCPing 延迟低但网页打不开、晚高峰丢包或高抖动',
+    href: '/wiki/latency-packet-loss-jitter/',
+    action: '区分真连接与丢包 →',
+  },
+  {
+    topic: 'DNS 问题',
+    symptom: '节点可用但浏览器持续转圈，或 DoH 与客户端规则冲突',
+    href: '/wiki/connection-timeout-troubleshooting/',
+    action: '定位 DNS 与缓存 →',
+  },
+  {
+    topic: 'TUN 问题',
+    symptom: '终端 Git/npm 不走代理，或与国内网游加速器路由冲突',
+    href: '/wiki/tun-vs-system-proxy/',
+    action: '对比接管层级 →',
+  },
+  {
+    topic: '客户端配置',
+    symptom: 'Base64、Clash YAML 与 sing-box JSON 格式不兼容或选型困惑',
+    href: '/wiki/v2ray-subscription-formats/',
+    action: '核对格式与兼容 →',
+  },
+];
+
+const homeFaqs = [
+  {
+    q: 'V2Ray机场图鉴与普通机场导航站有什么区别？',
+    a: '本站坚持“先看懂协议，再选对订阅”。除了收录 30 家机场的原始公开套餐与优惠码档案外，还系统建设了 V2Ray/Xray/VLESS/Reality 协议科普、客户端官方渠道核查及网络排障百科，且严格区分“商业推荐排序”与“客观实测边界”。',
+  },
+  {
+    q: '排行榜前六名与第 7–30 名是怎么排列的？',
+    a: '前六名（快狸、极连云、光年梯、大佬云、光速云、暮光加速）为固定重点推荐顺序；第七名以后的顺序属于固定随机展示，并非本站性能测试排名。所有未经独立测速的品牌均明确标注“本站未实测”。',
+  },
+  {
+    q: '新手第一套客户端和订阅应该怎么搭配？',
+    a: 'Windows 推荐使用 v2rayN 或 Clash Verge Rev，iOS 推荐使用 Shadowrocket 或免费替代 Karing，Android 推荐使用 v2rayNG 或 Hiddify；初次购买机场建议优先选择月付小包（如 12–25 元/月）在本地晚高峰实测后再决定长期方案。',
+  },
+  {
+    q: '如何计算机场套餐的真实每 GB 成本？',
+    a: '真实每 GB 成本 = (套餐标价 × 优惠码折扣) ÷ (标称流量 ÷ 常用节点平均倍率)。您可以直接使用本站提供的套餐流量成本与倍率计算器进行精确对比。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_META.name,
+    alternateName: SITE_META.englishName,
+    url: SITE_META.domain,
+    description: SITE_META.tagline,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${SITE_META.domain}/search/?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: homeFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="V2Ray机场图鉴｜V2Ray技术知识、30家机场推荐与客户端教程"
+  description="V2Ray机场图鉴（v2rayjichang.homes）：先看懂协议，再选对订阅。收录 30 家机场品牌档案与优惠码、20 篇 V2Ray/Xray/VLESS Reality 技术科普、主流客户端教程及套餐倍率计算器。"
+  jsonLd={jsonLd}
+>
+  <!-- 模块 01：品牌首屏（全宽编辑杂志式构图 + 原创网络地图插画） -->
+  <section class="mag-hero">
+    <div class="container">
+      <div class="masthead-bar mono">
+        <span>V2RAY AIRPORT ATLAS · ISSUE 2026.12</span>
+        <span>协议图谱 · 30家机场档案 · 20篇技术百科</span>
+      </div>
+
+      <div class="hero-editorial-grid">
+        <div class="hero-editorial-copy">
+          <div class="hero-kicker mono">NETWORK ATLAS &amp; PROTOCOL JOURNAL</div>
+          <h1 class="hero-display">看懂 V2Ray 协议，再选对机场订阅。</h1>
+          <p class="hero-lead">
+            从 V2Ray 协议、客户端配置到机场订阅，建立一套清晰、实用、可持续扩展的网络知识图鉴。
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="/airports/" class="btn btn-primary">探索机场推荐</a>
+            <a href="/v2ray/" class="btn btn-outline">阅读V2Ray技术百科</a>
+          </div>
+
+          <form action="/search/" method="get" class="hero-inline-search" role="search">
+            <label for="mag-search" class="sr-only">全站检索</label>
+            <input
+              type="search"
+              id="mag-search"
+              name="q"
+              placeholder="检索机场、VLESS、v2rayN 或排障..."
+            />
+            <button type="submit" class="mono search-submit">检索 →</button>
+          </form>
+
+          <div class="hero-entity-strip mono">
+            <a href="/wiki/what-is-v2ray/">V2Ray</a>
+            <span>·</span>
+            <a href="/wiki/v2ray-vs-xray-vs-v2fly/">Xray-core</a>
+            <span>·</span>
+            <a href="/wiki/vmess-vs-vless/">VLESS</a>
+            <span>·</span>
+            <a href="/wiki/what-is-vless-reality/">Reality</a>
+            <span>·</span>
+            <a href="/wiki/what-is-trojan-protocol/">Trojan</a>
+          </div>
+        </div>
+
+        <div class="hero-editorial-visual">
+          <HeroAtlasMap />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 02：本期机场精选（编辑式纵向排名目录 — 前六名） -->
+  <section class="mag-section reveal-section">
+    <div class="container">
+      <div class="editorial-sec-head">
+        <div>
+          <span class="mono sec-eyebrow">02 / CURATED SELECTION</span>
+          <h2>本期机场精选（前六名推荐序列）</h2>
+        </div>
+        <p class="sec-aside-note">
+          固定商业推荐顺序；非本站独立测速排名，所有条目均保留原始入口与优惠码。
+        </p>
+      </div>
+
+      <!-- 第 1 名：领衔档案行 -->
+      <div class="lead-brand-row">
+        <div class="lead-rank mono">01</div>
+        <div class="lead-info">
+          <div class="lead-title-line">
+            <h3><a href={`/brands/${leadBrand.slug}/`}>{leadBrand.name}</a></h3>
+            <span class="badge badge-accent mono">{leadBrand.archiveId} · 首推</span>
+            {leadBrand.foundedYear && <span class="mono meta-dim">始于 {leadBrand.foundedYear}</span>}
+          </div>
+          <p>{leadBrand.summary}</p>
+          <div class="lead-specs mono">
+            <span>入门：{leadBrand.entryPriceText}</span>
+            <span>协议：{leadBrand.protocols.join(' / ')}</span>
+            {leadBrand.onetimePlanText && <span>不限时：{leadBrand.onetimePlanText}</span>}
+          </div>
+        </div>
+        <div class="lead-actions">
+          {leadBrand.couponCode && (
+            <button type="button" class="coupon-chip" data-copy-code={leadBrand.couponCode}>
+              优惠码: {leadBrand.couponCode}
+            </button>
+          )}
+          <div class="action-pair">
+            <a href={`/brands/${leadBrand.slug}/`} class="btn btn-outline btn-sm">品牌档案</a>
+            <a
+              href={leadBrand.affUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              class="btn btn-primary btn-sm"
+            >
+              前往官网 ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第 2–6 名：纵向细线编目清单 -->
+      <ol class="ranked-ledger">
+        {nextFiveBrands.map((b) => (
+          <li class="ledger-item">
+            <span class="ledger-num mono">{String(b.rank).padStart(2, '0')}</span>
+            <div class="ledger-main">
+              <div class="ledger-name-row">
+                <a href={`/brands/${b.slug}/`} class="ledger-name">{b.name}</a>
+                <span class="mono ledger-id">{b.archiveId}</span>
+                {b.couponCode && (
+                  <button type="button" class="coupon-chip" data-copy-code={b.couponCode}>
+                    {b.couponCode}
+                  </button>
+                )}
+              </div>
+              <p class="ledger-summary">{b.summary}</p>
+            </div>
+            <div class="ledger-price mono">
+              <span>{b.entryPriceText}</span>
+              {b.onetimePlanText && <small>{b.onetimePlanText}</small>}
+            </div>
+            <div class="ledger-links">
+              <a href={`/brands/${b.slug}/`} class="text-link">档案 →</a>
+              <a
+                href={b.affUrl}
+                target="_blank"
+                rel="nofollow sponsored noopener noreferrer"
+                class="text-link text-link-accent"
+              >
+                官网 ↗
+              </a>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 模块 03：30家机场数据库（横向品牌索引与分组目录） -->
+  <section class="mag-section mag-paper-tint reveal-section">
+    <div class="container">
+      <div class="editorial-sec-head">
+        <div>
+          <span class="mono sec-eyebrow">03 / 30-BRAND ARCHIVE INDEX</span>
+          <h2>30 家机场数据库（分组索引）</h2>
+        </div>
+        <div class="head-links-row">
+          <a href="/airports/" class="text-link">完整筛选排行榜 →</a>
+          <a href="/tools/calculator/" class="text-link text-link-accent">套餐倍率计算器 →</a>
+        </div>
+      </div>
+
+      <p class="index-disclosure">
+        第 1–6 名为固定推荐顺序，<strong>第 7–30 名属于固定随机展示序列，并非本站性能测试排名</strong>。点击任意品牌名称可进入 17 项完整独立档案。
+      </p>
+
+      <div class="directory-groups">
+        {brandGroups.map((grp) => (
+          <div class="dir-group">
+            <div class="dir-group-title mono">{grp.label}</div>
+            <ul class="dir-list">
+              {grp.items.map((b) => (
+                <li>
+                  <a href={`/brands/${b.slug}/`}>
+                    <span class="mono dir-rank">#{String(b.rank).padStart(2, '0')}</span>
+                    <span class="dir-name">{b.name}</span>
+                    <span class="mono dir-price">{b.entryPriceText.split('（')[0]}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 04：V2Ray技术专题（原创SVG技术关系图） -->
+  <section class="mag-section reveal-section">
+    <div class="container">
+      <div class="editorial-sec-head">
+        <div>
+          <span class="mono sec-eyebrow">04 / PROTOCOL ARCHITECTURE</span>
+          <h2>V2Ray 技术专题与协议关系图</h2>
+        </div>
+        <a href="/v2ray/" class="text-link">进入 V2Ray 技术百科 →</a>
+      </div>
+
+      <TopologyMap />
+
+      <div class="protocol-glossary-strip">
+        <a href="/wiki/what-is-v2ray/"><strong>V2Ray</strong><span>模块化代理引擎</span></a>
+        <a href="/wiki/v2ray-vs-xray-vs-v2fly/"><strong>Xray / V2Fly</strong><span>核心分支与演进</span></a>
+        <a href="/wiki/vmess-vs-vless/"><strong>VMess / VLESS</strong><span>两代协议对比</span></a>
+        <a href="/wiki/what-is-vless-reality/"><strong>VLESS Reality</strong><span>无证书 TLS 伪装</span></a>
+        <a href="/wiki/what-is-trojan-protocol/"><strong>Trojan / SS</strong><span>HTTPS 与轻量转发</span></a>
+        <a href="/clients/sing-box/"><strong>sing-box</strong><span>新一代统一内核</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 05：客户端中心（平台式分类导航） -->
+  <section class="mag-section mag-paper-tint reveal-section">
+    <div class="container">
+      <div class="editorial-sec-head">
+        <div>
+          <span class="mono sec-eyebrow">05 / CLIENT PLATFORMS</span>
+          <h2>客户端中心：按操作系统选择</h2>
+        </div>
+        <a href="/clients/" class="text-link">全部 6 个客户端档案 →</a>
+      </div>
+
+      <div class="platform-rail">
+        {osPlatforms.map((item) => (
+          <div class="platform-row">
+            <div class="platform-badge">
+              <strong class="platform-os">{item.os}</strong>
+              <span class="mono platform-tag">{item.tag}</span>
+            </div>
+            <p class="platform-desc">{item.summary}</p>
+            <div class="platform-links">
+              {item.links.map((lk) => (
+                <a href={lk.href} class="plat-pill">{lk.name} →</a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 06：订阅与教程（杂志式内容目录和重点教程展示） -->
+  <section class="mag-section reveal-section">
+    <div class="container">
+      <div class="editorial-sec-head">
+        <div>
+          <span class="mono sec-eyebrow">06 / SUBSCRIPTION &amp; HANDBOOK</span>
+          <h2>订阅与教程：从零导入到精细分流</h2>
+        </div>
+        <a href="/tutorials/" class="text-link">全部订阅与教程 →</a>
+      </div>
+
+      <div class="tutorial-spread">
+        <div class="tutorial-spotlight">
+          <span class="badge badge-accent mono">FEATURED GUIDE · SUB-03</span>
+          <h3><a href="/wiki/v2rayn-setup-guide/">v2rayN 安装与订阅导入教程（Windows 工程实操）</a></h3>
+          <p>完整演示官方 With-Core 核查下载、订阅分组添加、不通过代理更新、真连接测试及绕过大陆分流四步流程。</p>
+          <ol class="mini-steps mono">
+            <li>01. 核对 GitHub 2dust 官方仓库下载完整内核包</li>
+            <li>02. 订阅分组设置粘贴通用订阅 URL 并更新</li>
+            <li>03. 全选节点测试真连接延迟并回车设为活动</li>
+            <li>04. 开启自动配置系统代理与绕过大陆路由</li>
+          </ol>
+          <a href="/wiki/v2rayn-setup-guide/" class="btn btn-ink btn-sm" style="margin-top:0.75rem;">阅读完整教程 →</a>
+        </div>
+
+        <div class="tutorial-toc">
+          <div class="toc-heading mono">订阅与导入目录 · CONTENTS</div>
+          <ul>
+            {tutorialArticles.map((t) => (
+              <li>
+                <a href={`/wiki/${t.id}/`}>
+                  <span class="mono toc-code">{t.data.archiveCode}</span>
+                  <div class="toc-text">
+                    <strong>{t.data.title}</strong>
+                    <small>{t.data.readingTime}</small>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 07：节点与线路（暗色对比专题区 + 原创线路示意图） -->
+  <section class="atlas-dark mag-dark-band reveal-section">
+    <div class="container">
+      <div class="editorial-sec-head">
+        <div>
+          <span class="mono sec-eyebrow" style="color:var(--color-accent);">07 / TRANSIT &amp; NODES</span>
+          <h2 style="color:#FFFFFF;">节点与线路：理解跨境传输路径</h2>
+        </div>
+        <a href="/nodes/" class="text-link" style="color:var(--color-accent);">进入节点与线路百科 →</a>
+      </div>
+
+      <p class="dark-lead">
+        用架构示意图厘清“公网直连”“BGP / CN2 中转”与“IEPL / IPLC 跨境内网专线”的路由差别（仅作技术原理示意，不虚构任何实测速率或延迟数据）。
+      </p>
+
+      <TransitDiagram />
+
+      <div class="node-links-strip">
+        {nodeArticles.map((n) => (
+          <a href={`/wiki/${n.id}/`} class="node-link-item">
+            <span class="mono n-code">{n.data.archiveCode}</span>
+            <strong>{n.data.title}</strong>
+            <span class="n-arrow">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 08：技术专题文章（不对称编辑式文章布局） -->
+  <section class="mag-section reveal-section">
+    <div class="container">
+      <div class="editorial-sec-head">
+        <div>
+          <span class="mono sec-eyebrow">08 / IN-DEPTH FEATURES</span>
+          <h2>技术专题文章</h2>
+        </div>
+        <a href="/wiki/" class="text-link">浏览全部 20 篇知识库 →</a>
+      </div>
+
+      <div class="asymmetric-articles">
+        {leadTechArticle && (
+          <article class="feature-lead">
+            <div class="feature-meta mono">
+              <span class="badge badge-accent">{leadTechArticle.data.archiveCode}</span>
+              <span>焦点专题 · {leadTechArticle.data.readingTime}</span>
+            </div>
+            <h3><a href={`/wiki/${leadTechArticle.id}/`}>{leadTechArticle.data.title}</a></h3>
+            <p class="feature-excerpt">{leadTechArticle.data.answerFirst}</p>
+            <p class="feature-desc">{leadTechArticle.data.description}</p>
+            <a href={`/wiki/${leadTechArticle.id}/`} class="btn btn-primary btn-sm">阅读专题正文 →</a>
+          </article>
+        )}
+
+        <div class="feature-index-list">
+          {otherTechArticles.map((art) => (
+            <article class="index-entry">
+              <div class="entry-top mono">
+                <span class="entry-code">{art.data.archiveCode}</span>
+                <span>{art.data.readingTime}</span>
+              </div>
+              <h4><a href={`/wiki/${art.id}/`}>{art.data.title}</a></h4>
+              <p>{art.data.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 09：故障排查（问题索引设计） -->
+  <section class="mag-section mag-paper-tint reveal-section">
+    <div class="container">
+      <div class="editorial-sec-head">
+        <div>
+          <span class="mono sec-eyebrow">09 / TROUBLESHOOTING INDEX</span>
+          <h2>故障排查问题索引</h2>
+        </div>
+        <a href="/troubleshooting/" class="text-link">故障排查专题首页 →</a>
+      </div>
+
+      <div class="issue-index">
+        {troubleshootingIndex.map((issue) => (
+          <a href={issue.href} class="issue-row">
+            <span class="issue-topic mono">{issue.topic}</span>
+            <span class="issue-symptom">{issue.symptom}</span>
+            <span class="issue-action">{issue.action}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 10：FAQ 与 Footer（极简问答目录） -->
+  <section class="mag-section reveal-section">
+    <div class="container faq-editorial">
+      <div class="faq-left">
+        <span class="mono sec-eyebrow">10 / FAQ &amp; GOVERNANCE</span>
+        <h2>常见问题</h2>
+        <p class="sec-aside-note">
+          关于图鉴定位、榜单顺位原则、计算公式与合规披露的核心解答。
+        </p>
+        <div class="gov-links">
+          <a href="/about/">关于本站</a>
+          <a href="/methodology/">编辑与评测方法</a>
+          <a href="/disclosure/">商业推广披露</a>
+          <a href="/privacy/">隐私政策</a>
+          <a href="/disclaimer/">免责声明</a>
+        </div>
+      </div>
+
+      <div class="faq-right">
+        {homeFaqs.map((f, idx) => (
+          <details class="ed-faq-item" open={idx === 0}>
+            <summary>
+              <span class="mono faq-idx">Q{idx + 1}</span>
+              <span>{f.q}</span>
+            </summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* 1. Editorial Magazine Hero */
+  .mag-hero {
+    background-color: var(--color-paper-elevated);
+    border-bottom: 2px solid var(--color-ink);
+    padding: 1.5rem 0 3.25rem;
+  }
+
+  .masthead-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--color-muted);
+    font-size: 0.74rem;
+    color: var(--color-ink-subtle);
+    letter-spacing: 0.04em;
+  }
+
+  .hero-editorial-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .hero-kicker {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    letter-spacing: 0.06em;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-display {
+    margin: 0 0 1.1rem;
+    font-size: clamp(2.15rem, 3.8vw, 3.25rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+    animation: heroFadeUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .hero-lead {
+    margin: 0 0 1.65rem;
+    font-size: 1.08rem;
+    line-height: 1.75;
+    color: var(--color-ink-muted);
+    max-width: 48ch;
+  }
+
+  .hero-cta-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-inline-search {
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid var(--color-ink);
+    padding-bottom: 0.25rem;
+    max-width: 440px;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-inline-search input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 0.45rem 0.25rem;
+    font-size: 0.94rem;
+    color: var(--color-ink);
+    outline: none;
+  }
+
+  .search-submit {
+    background: none;
+    border: none;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    cursor: pointer;
+    padding: 0.35rem 0.5rem;
+  }
+
+  .hero-entity-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .hero-entity-strip a {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .hero-entity-strip a:hover {
+    color: var(--color-accent);
+  }
+
+  /* Shared Editorial Section Helpers */
+  .mag-section {
+    padding: 3.5rem 0;
+  }
+
+  .mag-paper-tint {
+    background-color: var(--color-paper-elevated);
+    border-top: 1px solid var(--color-muted);
+    border-bottom: 1px solid var(--color-muted);
+  }
+
+  .mag-dark-band {
+    padding: 3.5rem 0;
+    border-top: 3px solid var(--color-accent);
+    border-bottom: 3px solid var(--color-accent);
+  }
+
+  .editorial-sec-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 2px solid var(--color-ink);
+    flex-wrap: wrap;
+  }
+
+  .mag-dark-band .editorial-sec-head {
+    border-bottom-color: rgba(216, 211, 200, 0.25);
+  }
+
+  .sec-eyebrow {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin-bottom: 0.25rem;
+  }
+
+  .editorial-sec-head h2 {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    line-height: 1.25;
+  }
+
+  .sec-aside-note {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--color-ink-muted);
+    max-width: 44ch;
+  }
+
+  .text-link {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--color-ink);
+  }
+
+  .text-link:hover,
+  .text-link-accent {
+    color: var(--color-accent);
+  }
+
+  .head-links-row {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  /* 2. Curated Top 6 Editorial Vertical Ranked List */
+  .lead-brand-row {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.5rem;
+    background-color: var(--color-paper-elevated);
+    border-left: 5px solid var(--color-accent);
+    border-top: 1px solid var(--color-muted);
+    border-bottom: 1px solid var(--color-ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .lead-rank {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--color-accent);
+    line-height: 1;
+  }
+
+  .lead-title-line {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.45rem;
+  }
+
+  .lead-title-line h3 {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+
+  .lead-title-line h3 a {
+    color: var(--color-ink);
+  }
+
+  .meta-dim {
+    font-size: 0.78rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .lead-info p {
+    margin: 0 0 0.65rem;
+    font-size: 0.94rem;
+    color: var(--color-ink-muted);
+    max-width: 68ch;
+  }
+
+  .lead-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.82rem;
+    color: var(--color-ink);
+  }
+
+  .lead-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.65rem;
+  }
+
+  .action-pair {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .btn-sm {
+    padding: 0.44rem 0.85rem;
+    font-size: 0.84rem;
+  }
+
+  .ranked-ledger {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ledger-item {
+    display: grid;
+    grid-template-columns: 56px 1.5fr 1fr auto;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.05rem 0.5rem;
+    border-bottom: 1px solid var(--color-muted);
+  }
+
+  .ledger-num {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--color-ink-subtle);
+  }
+
+  .ledger-name-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.25rem;
+  }
+
+  .ledger-name {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--color-ink);
+  }
+
+  .ledger-name:hover {
+    color: var(--color-accent);
+  }
+
+  .ledger-id {
+    font-size: 0.74rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .ledger-summary {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--color-ink-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ledger-price {
+    font-size: 0.86rem;
+    color: var(--color-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .ledger-price small {
+    font-size: 0.76rem;
+    color: var(--color-accent);
+  }
+
+  .ledger-links {
+    display: flex;
+    gap: 0.85rem;
+    white-space: nowrap;
+  }
+
+  /* 3. 30-Brand Grouped Directory */
+  .index-disclosure {
+    margin: 0 0 1.4rem;
+    font-size: 0.9rem;
+    color: var(--color-ink-muted);
+  }
+
+  .directory-groups {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .dir-group-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.55rem;
+    border-bottom: 2px solid var(--color-ink);
+  }
+
+  .dir-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .dir-list a {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 0.4rem;
+    align-items: baseline;
+    padding: 0.42rem 0;
+    border-bottom: 1px solid var(--color-muted);
+    font-size: 0.86rem;
+    color: var(--color-ink);
+  }
+
+  .dir-list a:hover .dir-name {
+    color: var(--color-accent);
+  }
+
+  .dir-rank {
+    font-size: 0.74rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .dir-name {
+    font-weight: 600;
+  }
+
+  .dir-price {
+    font-size: 0.74rem;
+    color: var(--color-ink-muted);
+  }
+
+  /* 4. Protocol Glossary Strip */
+  .protocol-glossary-strip {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .protocol-glossary-strip a {
+    padding: 0.85rem 0.75rem;
+    border-right: 1px solid var(--color-muted);
+    color: var(--color-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .protocol-glossary-strip a:last-child {
+    border-right: none;
+  }
+
+  .protocol-glossary-strip a:hover {
+    background-color: var(--color-paper-elevated);
+  }
+
+  .protocol-glossary-strip strong {
+    font-size: 0.92rem;
+  }
+
+  .protocol-glossary-strip span {
+    font-size: 0.76rem;
+    color: var(--color-ink-muted);
+  }
+
+  /* 5. Client Platform Rail */
+  .platform-rail {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .platform-row {
+    display: grid;
+    grid-template-columns: 200px 1fr auto;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-muted);
+  }
+
+  .platform-badge {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .platform-os {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .platform-tag {
+    font-size: 0.7rem;
+    color: var(--color-accent);
+  }
+
+  .platform-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-ink-muted);
+  }
+
+  .platform-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .plat-pill {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--color-ink);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: 999px;
+  }
+
+  .plat-pill:hover {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* 6. Tutorial Magazine Spread */
+  .tutorial-spread {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .tutorial-spotlight {
+    padding: 1.75rem;
+    background-color: var(--color-paper-elevated);
+    border-left: 4px solid var(--color-ink);
+  }
+
+  .tutorial-spotlight h3 {
+    margin: 0.75rem 0 0.65rem;
+    font-size: 1.35rem;
+    line-height: 1.35;
+  }
+
+  .tutorial-spotlight h3 a {
+    color: var(--color-ink);
+  }
+
+  .tutorial-spotlight p {
+    margin: 0 0 1rem;
+    color: var(--color-ink-muted);
+    font-size: 0.94rem;
+  }
+
+  .mini-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    color: var(--color-ink);
+  }
+
+  .toc-heading {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .tutorial-toc ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .tutorial-toc li a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--color-muted);
+    color: var(--color-ink);
+  }
+
+  .tutorial-toc li a:hover strong {
+    color: var(--color-accent);
+  }
+
+  .toc-code {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .toc-text strong {
+    display: block;
+    font-size: 0.96rem;
+  }
+
+  .toc-text small {
+    font-size: 0.76rem;
+    color: var(--color-ink-subtle);
+  }
+
+  /* 7. Dark Transit Band */
+  .dark-lead {
+    margin: 0 0 1.4rem;
+    color: var(--color-muted);
+    max-width: 72ch;
+    font-size: 0.94rem;
+  }
+
+  .node-links-strip {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 2rem;
+  }
+
+  .node-link-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(216, 211, 200, 0.22);
+    color: var(--color-paper);
+  }
+
+  .node-link-item:hover {
+    color: var(--color-accent);
+  }
+
+  .n-code {
+    font-size: 0.76rem;
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .n-arrow {
+    margin-left: auto;
+  }
+
+  /* 8. Asymmetric Editorial Feature Articles */
+  .asymmetric-articles {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .feature-lead {
+    padding: 2rem;
+    background-color: var(--color-paper-elevated);
+    border-top: 4px solid var(--color-accent);
+  }
+
+  .feature-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.78rem;
+    color: var(--color-ink-subtle);
+    margin-bottom: 0.9rem;
+  }
+
+  .feature-lead h3 {
+    margin: 0 0 0.85rem;
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    line-height: 1.3;
+  }
+
+  .feature-lead h3 a {
+    color: var(--color-ink);
+  }
+
+  .feature-excerpt {
+    margin: 0 0 0.85rem;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .feature-desc {
+    margin: 0 0 1.25rem;
+    font-size: 0.9rem;
+    color: var(--color-ink-muted);
+  }
+
+  .feature-index-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .index-entry {
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--color-muted);
+  }
+
+  .index-entry:first-child {
+    padding-top: 0;
+  }
+
+  .entry-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--color-ink-subtle);
+    margin-bottom: 0.25rem;
+  }
+
+  .entry-code {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .index-entry h4 {
+    margin: 0 0 0.3rem;
+    font-size: 1.04rem;
+  }
+
+  .index-entry h4 a {
+    color: var(--color-ink);
+  }
+
+  .index-entry h4 a:hover {
+    color: var(--color-accent);
+  }
+
+  .index-entry p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--color-ink-muted);
+  }
+
+  /* 9. Troubleshooting Issue Index */
+  .issue-index {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .issue-row {
+    display: grid;
+    grid-template-columns: 140px 1fr auto;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 0.95rem 0.5rem;
+    border-bottom: 1px solid var(--color-muted);
+    color: var(--color-ink);
+  }
+
+  .issue-row:hover {
+    background-color: var(--color-surface);
+  }
+
+  .issue-topic {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .issue-symptom {
+    font-size: 0.94rem;
+    font-weight: 500;
+  }
+
+  .issue-action {
+    font-size: 0.84rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* 10. Editorial FAQ */
+  .faq-editorial {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .faq-left h2 {
+    margin: 0.25rem 0 0.65rem;
+    font-size: 1.6rem;
+  }
+
+  .gov-links {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .ed-faq-item {
+    border-bottom: 1px solid var(--color-ink);
+    padding: 1rem 0;
+  }
+
+  .ed-faq-item summary {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-idx {
+    color: var(--color-accent);
+    font-size: 0.84rem;
+  }
+
+  .ed-faq-item p {
+    margin: 0.65rem 0 0 1.9rem;
+    font-size: 0.92rem;
+    color: var(--color-ink-muted);
+    line-height: 1.7;
+  }
+
+  @keyframes heroFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .hero-editorial-grid,
+    .tutorial-spread,
+    .asymmetric-articles,
+    .faq-editorial {
+      grid-template-columns: 1fr;
+    }
+    .directory-groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .protocol-glossary-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .lead-brand-row,
+    .ledger-item,
+    .platform-row,
+    .issue-row {
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+    }
+    .lead-actions {
+      align-items: flex-start;
+    }
+    .node-links-strip,
+    .directory-groups {
+      grid-template-columns: 1fr;
+    }
+    .protocol-glossary-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

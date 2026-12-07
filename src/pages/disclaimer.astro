@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="免责声明：技术研究边界、套餐价格时效与第三方服务说明"
+  description="V2Ray机场图鉴（v2rayjichang.homes）关于协议技术资料用途、第三方机场套餐价格与优惠码时效性及无担保范围的免责声明。"
+>
+  <section class="atlas-dark page-head">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <span>免责声明</span></div>
+      <h1>免责声明：技术内容边界与第三方服务时效说明</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container prose" style="background:var(--color-surface);padding:2rem;border:1px solid var(--color-ink);">
+      <ul>
+        <li><strong>技术学习与合规使用：</strong>本站所有关于 V2Ray、Xray、代理协议与客户端配置的技术文档仅作网络协议研究与合法跨境办公/学术访问参考，请严格遵守所在国家与地区的法律法规。</li>
+        <li><strong>价格与服务时效：</strong>机场套餐价格、流量配额、优惠码与可用性由各第三方服务商自行决定并随时可能调整，请以下单时官网实时页面为准。</li>
+        <li><strong>无担保声明：</strong>本站不对任何第三方机场的长期稳定性、退款政策或网络表现作出担保。</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .page-head { padding: 2.25rem 0; }
+  .breadcrumb { font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.6rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-head h1 { margin: 0; font-size: clamp(1.6rem, 2.5vw, 2.1rem); }
+  .section { padding: 2.5rem 0; }
+</style>

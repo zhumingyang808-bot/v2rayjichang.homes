@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CLIENTS } from '../../data/clients';
+import { TOP_SIX_BRANDS } from '../../data/brands';
+import { SITE_META } from '../../data/navigation';
+
+export async function getStaticPaths() {
+  return CLIENTS.map((client) => ({
+    params: { slug: client.slug },
+    props: { client },
+  }));
+}
+
+const { client } = Astro.props;
+
+const clientSeoMap: Record<string, { seoTitle: string; pageH1: string }> = {
+  v2rayn: {
+    seoTitle: 'v2rayN使用教程与官方下载：Windows/Linux多内核V2Ray客户端指南',
+    pageH1: 'v2rayN 官方下载、多内核切换与机场订阅导入教程',
+  },
+  'clash-verge-rev': {
+    seoTitle: 'Clash Verge Rev下载与使用教程：Windows/macOS Mihomo分流配置',
+    pageH1: 'Clash Verge Rev 官方下载、Mihomo 规则分流与订阅导入指南',
+  },
+  shadowrocket: {
+    seoTitle: 'Shadowrocket小火箭下载与教程：iOS/iPadOS机场订阅导入与分流',
+    pageH1: 'Shadowrocket（小火箭）正版下载与 iOS 机场订阅配置指南',
+  },
+  hiddify: {
+    seoTitle: 'Hiddify下载与使用教程：全平台sing-box客户端订阅导入指南',
+    pageH1: 'Hiddify 全平台官方下载与 sing-box 机场订阅导入教程',
+  },
+  karing: {
+    seoTitle: 'Karing下载与使用教程：兼容Clash/V2Ray订阅的sing-box客户端',
+    pageH1: 'Karing 跨平台官方下载与多格式订阅导入配置指南',
+  },
+  'sing-box': {
+    seoTitle: 'sing-box下载与使用教程：原生跨平台通用代理内核配置指南',
+    pageH1: 'sing-box 原生客户端官方渠道核查与 Profile 导入指南',
+  },
+};
+
+const clientSeo = clientSeoMap[client.slug] ?? {
+  seoTitle: `${client.name}使用教程与下载：${client.platforms.join('/')}订阅导入指南`,
+  pageH1: `${client.name} 官方下载与机场订阅导入指南`,
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: client.name,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: client.platforms.join(', '),
+  description: client.summary,
+  url: `${SITE_META.domain}/clients/${client.slug}/`,
+};
+---
+
+<BaseLayout
+  title={clientSeo.seoTitle}
+  description={`${client.name} 官方渠道核查档案：支持 ${client.platforms.join(' / ')}，采用 ${client.core} 内核，附安全下载核查、机场订阅导入与分流配置步骤。`}
+  jsonLd={jsonLd}
+>
+  <section class="atlas-dark page-banner">
+    <div class="container">
+      <div class="breadcrumb mono">
+        <a href="/">首页</a> / <a href="/clients/">客户端手册</a> / <span>{client.name}</span>
+      </div>
+      <div class="badges-row">
+        <span class="pill pill-teal mono">{client.category}</span>
+        <span class="pill pill-amber mono">最后核查：{client.checkedAt}</span>
+      </div>
+      <h1>{clientSeo.pageH1}</h1>
+      <p class="banner-desc">{client.summary}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container client-layout">
+      <div class="client-main">
+        <div class="panel">
+          <h2>一、软件核心能力与协议支持</h2>
+          <ul class="bullet-list">
+            {client.features.map((f) => <li>{f}</li>)}
+          </ul>
+          <div class="proto-row">
+            <strong>支持协议：</strong>
+            {client.protocols.map((p) => <span class="pill pill-slate mono">{p}</span>)}
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>二、官方安装步骤</h2>
+          <ol class="step-list">
+            {client.installSteps.map((s) => <li>{s}</li>)}
+          </ol>
+        </div>
+
+        <div class="panel">
+          <h2>三、机场订阅导入与开启代理</h2>
+          <ol class="step-list">
+            {client.importSteps.map((s) => <li>{s}</li>)}
+          </ol>
+        </div>
+
+        <div class="panel panel-warn">
+          <h2>四、安全与避坑提示</h2>
+          <ul class="bullet-list">
+            {client.cautions.map((c) => <li>{c}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <aside class="client-aside">
+        <div class="aside-card">
+          <h3>官方渠道核查表</h3>
+          <dl class="spec-dl">
+            <dt>内核</dt>
+            <dd class="mono">{client.core}</dd>
+            <dt>支持平台</dt>
+            <dd>{client.platforms.join(' / ')}</dd>
+            <dt>架构</dt>
+            <dd class="mono">{client.architectures.join(' / ')}</dd>
+            <dt>维护状态</dt>
+            <dd>{client.maintenanceStatus}</dd>
+            <dt>兼容结论</dt>
+            <dd>{client.compatibilityStatus}</dd>
+          </dl>
+          <div class="official-links">
+            <a href={client.officialDownloadUrl} target="_blank" rel="nofollow noopener noreferrer" class="btn btn-primary" style="width:100%;">
+              官方下载渠道 →
+            </a>
+            <a href={client.officialRepoUrl} target="_blank" rel="nofollow noopener noreferrer" class="btn btn-outline-light" style="width:100%;">
+              项目主页 / 仓库
+            </a>
+          </div>
+        </div>
+
+        <div class="aside-card" style="margin-top:1rem;">
+          <h3>常见可搭配机场（前六推荐）</h3>
+          <ul class="mini-brand-list">
+            {TOP_SIX_BRANDS.map((b) => (
+              <li>
+                <a href={`/brands/${b.slug}/`}>
+                  <span>#{String(b.rank).padStart(2, '0')} {b.name}</span>
+                  <span class="mono">{b.entryPriceText}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner { padding: 2.5rem 0; }
+  .breadcrumb { font-size: 0.82rem; color: var(--color-muted); margin-bottom: 0.75rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .badges-row { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .page-banner h1 { margin: 0 0 0.75rem; font-size: clamp(1.6rem, 2.5vw, 2.15rem); }
+  .banner-desc { margin: 0; max-width: 72ch; color: var(--color-muted); }
+  .section { padding: 2.5rem 0; }
+  .client-layout {
+    display: grid;
+    grid-template-columns: 1.55fr 0.95fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  .client-main { display: flex; flex-direction: column; gap: 1.25rem; }
+  .panel {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-sm);
+    padding: 1.5rem;
+  }
+  .panel-warn {
+    border-left: 4px solid var(--color-accent);
+    background-color: var(--color-paper-elevated);
+  }
+  .panel h2 { margin: 0 0 1rem; font-size: 1.18rem; border-bottom: 2px solid var(--color-ink); padding-bottom: 0.35rem; }
+  .bullet-list, .step-list {
+    margin: 0;
+    padding-left: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .proto-row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .aside-card {
+    background-color: var(--color-surface);
+    border: 2px solid var(--color-ink);
+    border-top: 5px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    padding: 1.35rem;
+  }
+  .aside-card h3 { margin: 0 0 1rem; font-size: 1.05rem; }
+  .spec-dl { margin: 0; display: grid; gap: 0.5rem; font-size: 0.88rem; }
+  .spec-dl dt { font-weight: 700; color: var(--color-ink-subtle); font-size: 0.78rem; }
+  .spec-dl dd { margin: 0 0 0.4rem; color: var(--color-ink); }
+  .official-links { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+  .mini-brand-list { list-style: none; padding: 0; margin: 0; }
+  .mini-brand-list a {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-muted);
+    color: var(--color-ink);
+    font-size: 0.85rem;
+  }
+  .mini-brand-list a:hover { color: var(--color-accent); }
+  @media (max-width: 960px) {
+    .client-layout { grid-template-columns: 1fr; }
+  }
+</style>

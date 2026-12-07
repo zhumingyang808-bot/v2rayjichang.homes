@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+import { CLIENTS } from '../data/clients';
+import { PRIMARY_NAV } from '../data/navigation';
+
+const guides = await getCollection('guides');
+const wiki = (await getCollection('wiki')).sort((a, b) =>
+  a.data.archiveCode.localeCompare(b.data.archiveCode)
+);
+---
+
+<BaseLayout
+  title="HTML网站地图：80个全站栏目、机场档案与知识库页面索引"
+  description="V2Ray机场图鉴全站 HTML 索引，按 7 大核心栏目、30 家机场品牌档案、20 篇知识库、6 个客户端档案、深度专题与披露页分类导航。"
+>
+  <section class="atlas-dark page-head">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <span>HTML 网站地图</span></div>
+      <h1>全站 HTML 网站地图：80 个页面分类索引</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container map-grid">
+      <div class="map-box">
+        <h2>七大栏目与合规披露</h2>
+        <ul>
+          {PRIMARY_NAV.map((n) => <li><a href={n.href}>{n.code} {n.label}</a></li>)}
+          <li><a href="/rankings/">完整排行榜对照表</a></li>
+          <li><a href="/tools/calculator/">套餐流量成本与倍率计算器</a></li>
+          <li><a href="/search/">全站检索</a></li>
+          <li><a href="/about/">关于本站</a></li>
+          <li><a href="/methodology/">编辑与评测方法</a></li>
+          <li><a href="/disclosure/">商业推广披露</a></li>
+          <li><a href="/privacy/">隐私政策</a></li>
+          <li><a href="/disclaimer/">免责声明</a></li>
+        </ul>
+      </div>
+
+      <div class="map-box">
+        <h2>知识库文章 ({wiki.length})</h2>
+        <ul>
+          {wiki.map((w) => (
+            <li><a href={`/wiki/${w.id}/`}>{w.data.archiveCode} {w.data.title}</a></li>
+          ))}
+        </ul>
+
+        <h2 style="margin-top:1.5rem;">深度专题 ({guides.length})</h2>
+        <ul>
+          {guides.map((g) => (
+            <li><a href={`/guides/${g.id}/`}>{g.data.title}</a></li>
+          ))}
+        </ul>
+
+        <h2 style="margin-top:1.5rem;">客户端档案 ({CLIENTS.length})</h2>
+        <ul>
+          {CLIENTS.map((c) => (
+            <li><a href={`/clients/${c.slug}/`}>{c.name}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="map-box">
+        <h2>30 家机场品牌档案 ({BRANDS.length})</h2>
+        <ul>
+          {BRANDS.map((b) => (
+            <li><a href={`/brands/${b.slug}/`}>#{String(b.rank).padStart(2, '0')} {b.archiveId} {b.name}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head { padding: 2.25rem 0; }
+  .breadcrumb { font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.6rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-head h1 { margin: 0; font-size: clamp(1.6rem, 2.5vw, 2.15rem); }
+  .section { padding: 2.5rem 0; }
+  .map-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .map-box { background: var(--color-surface); border: 1px solid var(--color-ink); padding: 1.35rem; }
+  .map-box h2 { margin: 0 0 0.8rem; font-size: 1.1rem; border-bottom: 2px solid var(--color-ink); padding-bottom: 0.35rem; }
+  .map-box ul { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.38rem; font-size: 0.88rem; }
+  @media (max-width: 900px) { .map-grid { grid-template-columns: 1fr; } }
+</style>

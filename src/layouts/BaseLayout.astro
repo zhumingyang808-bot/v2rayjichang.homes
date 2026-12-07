@@ -1,0 +1,158 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_META } from '../data/navigation';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  canonical = new URL(Astro.url.pathname, SITE_META.domain).toString(),
+  noindex = SITE_META.devNoindex,
+  ogType = 'website',
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = title.includes(SITE_META.name) ? title : `${title} | ${SITE_META.name}`;
+const ldArray = Array.isArray(jsonLd) ? [...jsonLd] : jsonLd ? [jsonLd] : [];
+
+const organizationLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE_META.name,
+  alternateName: SITE_META.englishName,
+  url: SITE_META.domain,
+  description: SITE_META.tagline,
+};
+
+const segmentLabels: Record<string, string> = {
+  airports: '机场推荐',
+  rankings: '机场排行榜',
+  brands: '品牌档案',
+  v2ray: 'V2Ray技术',
+  clients: '客户端手册',
+  tutorials: '订阅与教程',
+  nodes: '节点与线路',
+  troubleshooting: '故障排查',
+  wiki: '知识库',
+  guides: '深度专题',
+  tools: '实用工具',
+  calculator: '套餐性价比计算器',
+  search: '全站搜索',
+  about: '关于本站',
+  methodology: '编辑与评测方法',
+  disclosure: '商业推广披露',
+  privacy: '隐私政策',
+  disclaimer: '免责声明',
+  sitemap: '网站地图',
+};
+
+const pathSegments = Astro.url.pathname.split('/').filter(Boolean);
+const isErrorPage = Astro.url.pathname.includes('404');
+
+if (pathSegments.length > 0 && !isErrorPage) {
+  const breadcrumbItems = [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: '首页',
+      item: `${SITE_META.domain}/`,
+    },
+  ];
+  let accPath = '';
+  pathSegments.forEach((seg, idx) => {
+    accPath += `/${seg}`;
+    const isLast = idx === pathSegments.length - 1;
+    const label = isLast
+      ? title.replace(/\s*\|.*$/, '')
+      : (segmentLabels[seg] ?? seg);
+    const itemUrl = seg === 'brands'
+      ? `${SITE_META.domain}/airports/`
+      : `${SITE_META.domain}${accPath}/`;
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: idx + 2,
+      name: label,
+      item: itemUrl,
+    });
+  });
+
+  ldArray.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbItems,
+  });
+}
+
+if (!ldArray.some((item) => item['@type'] === 'Organization')) {
+  ldArray.unshift(organizationLd);
+}
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <link rel="alternate" type="application/rss+xml" title={SITE_META.name} href="/rss.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_META.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="zh_CN" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    {ldArray.map((item) => (
+      <script type="application/ld+json" set:html={JSON.stringify(item)} />
+    ))}
+  </head>
+  <body>
+    <a class="sr-only" href="#main-content">跳至主要内容</a>
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      document.addEventListener('click', async (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const btn = target.closest('[data-copy-code]');
+        if (!btn) return;
+        const code = btn.getAttribute('data-copy-code');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          const original = btn.textContent;
+          btn.classList.add('copied');
+          btn.textContent = `已复制: ${code}`;
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.textContent = original;
+          }, 1800);
+        } catch {
+          window.prompt('请手动复制优惠码：', code);
+        }
+      });
+    </script>
+  </body>
+</html>

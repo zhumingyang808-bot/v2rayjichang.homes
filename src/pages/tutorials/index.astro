@@ -1,0 +1,107 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getFaqsByCategories } from '../../data/faq-bank';
+
+const allWiki = await getCollection('wiki');
+const tutPosts = allWiki.filter((p) => p.data.hub === 'tutorials');
+const faqs = getFaqsByCategories(['订阅问题', '客户端使用问题']);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="V2Ray订阅与使用教程：订阅格式、v2rayN/v2rayNG/Shadowrocket导入指南"
+  description="覆盖 V2Ray 订阅链接原理、Base64/Clash YAML/sing-box JSON 格式对比，以及 v2rayN、v2rayNG、Shadowrocket 安装导入与 TUN 分流实战。"
+  jsonLd={jsonLd}
+>
+  <section class="atlas-dark page-head">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <span>订阅与教程</span></div>
+      <span class="badge badge-accent mono">SUB-04 // SUBSCRIPTION &amp; CLIENT TUTORIALS</span>
+      <h1>V2Ray 订阅与客户端教程：从零导入到精细分流</h1>
+      <p class="head-desc">涵盖 V2Ray 订阅机制、Base64/Clash/sing-box 格式对照及 Windows、Android、iOS 分步实操手册。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="hub-intro-grid">
+        <div class="hub-intro-box">
+          <h2>专题定位与适用人群</h2>
+          <p>
+            本栏目专为已经购买或准备购买机场订阅的用户打造，解决“订阅链接是什么、该复制哪种格式、如何安全下载官方客户端并导入使用、怎么设置国内直连分流”等实操问题。
+          </p>
+        </div>
+        <div class="hub-intro-box">
+          <h2>内容分类导航</h2>
+          <ul>
+            <li><strong>订阅基础与格式：</strong><a href="/wiki/what-is-v2ray-subscription/">V2Ray 订阅是什么？</a> · <a href="/wiki/v2ray-subscription-formats/">三大订阅格式对照</a></li>
+            <li><strong>分平台导入教程：</strong><a href="/wiki/v2rayn-setup-guide/">Windows v2rayN</a> · <a href="/wiki/v2rayng-setup-guide/">Android v2rayNG</a> · <a href="/wiki/shadowrocket-setup-guide/">iOS Shadowrocket</a></li>
+            <li><strong>进阶分流与排障：</strong><a href="/wiki/tun-vs-system-proxy/">TUN 模式 vs 系统代理</a> · <a href="/troubleshooting/">故障排查手册</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="article-grid">
+        {tutPosts.map((p) => (
+          <article class="arc-card">
+            <div class="arc-meta mono">
+              <span class="badge badge-ink">{p.data.archiveCode}</span>
+              <span>{p.data.readingTime}</span>
+            </div>
+            <h2><a href={`/wiki/${p.id}/`}>{p.data.title}</a></h2>
+            <p>{p.data.description}</p>
+            <a href={`/wiki/${p.id}/`} class="arc-go">阅读教程 →</a>
+          </article>
+        ))}
+      </div>
+
+      <div class="hub-faq">
+        <h2 class="sec-title">订阅与导入常见问题（FAQ）</h2>
+        {faqs.map((f) => (
+          <details class="faq-item" open>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head { padding: 2.5rem 0; }
+  .breadcrumb { font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.75rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-head h1 { margin: 0.6rem 0 0.75rem; font-size: clamp(1.65rem, 2.5vw, 2.2rem); }
+  .head-desc { margin: 0; max-width: 72ch; color: var(--color-muted); }
+  .section { padding: 2.5rem 0; }
+  .hub-intro-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+  .hub-intro-box { background: var(--color-surface); border: 1px solid var(--color-ink); padding: 1.35rem; }
+  .hub-intro-box h2 { margin: 0 0 0.75rem; font-size: 1.15rem; border-bottom: 2px solid var(--color-ink); padding-bottom: 0.35rem; }
+  .hub-intro-box p { margin: 0; font-size: 0.92rem; color: var(--color-ink-muted); }
+  .hub-intro-box ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.9rem; }
+  .sec-title { margin: 0 0 1.25rem; font-size: 1.35rem; border-left: 4px solid var(--color-accent); padding-left: 0.75rem; }
+  .article-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
+  .arc-card { background: var(--color-surface); border: 1px solid var(--color-ink); padding: 1.35rem; display: flex; flex-direction: column; gap: 0.65rem; }
+  .arc-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--color-ink-subtle); }
+  .arc-card h2 { margin: 0; font-size: 1.18rem; }
+  .arc-card h2 a { color: var(--color-ink); }
+  .arc-card h2 a:hover { color: var(--color-accent); }
+  .arc-card p { margin: 0; font-size: 0.9rem; color: var(--color-ink-muted); }
+  .arc-go { margin-top: auto; font-weight: 700; font-size: 0.88rem; }
+  .hub-faq { margin-top: 2.75rem; }
+  .faq-item { background: var(--color-surface); border: 1px solid var(--color-ink); padding: 0.9rem 1.15rem; margin-bottom: 0.6rem; }
+  .faq-item summary { font-weight: 700; cursor: pointer; }
+  .faq-item p { margin: 0.55rem 0 0; font-size: 0.92rem; color: var(--color-ink-muted); }
+  @media (max-width: 768px) { .hub-intro-grid, .article-grid { grid-template-columns: 1fr; } }
+</style>

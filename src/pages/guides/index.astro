@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const guides = await getCollection('guides');
+---
+
+<BaseLayout
+  title="V2Ray机场深度选型手册：协议对比、客户端配置与套餐精算指南"
+  description="体系化解决机场怎么选、VLESS/Trojan/Hysteria2 协议有何区别、全平台客户端如何配置、套餐倍率与真实每 GB 单价怎么算等核心问题。"
+>
+  <section class="atlas-dark page-banner">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <span>深度专题</span></div>
+      <h1>V2Ray 机场深度选型与工程配置手册</h1>
+      <p class="banner-desc">
+        体系化解决“怎么选机场、协议有何区别、客户端如何配置、倍率与价格怎么算”四类核心决策问题。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="guides-grid">
+        {guides.map((g) => (
+          <article class="guide-card">
+            <div class="guide-meta mono">
+              <span class="pill pill-teal">{g.data.category}</span>
+              <span>{g.data.tier === 'pillar' ? '一级支柱专题' : '二级细分专题'} · {g.data.readingTime}</span>
+            </div>
+            <h2><a href={`/guides/${g.id}/`}>{g.data.title}</a></h2>
+            <p>{g.data.description}</p>
+            <div class="guide-foot">
+              <span class="mono">更新：{g.data.updatedAt}</span>
+              <a href={`/guides/${g.id}/`} class="read-more">阅读全文 →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner { padding: 2.5rem 0; }
+  .breadcrumb { font-size: 0.82rem; color: var(--color-muted); margin-bottom: 0.75rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-banner h1 { margin: 0 0 0.75rem; font-size: clamp(1.6rem, 2.5vw, 2.15rem); }
+  .banner-desc { margin: 0; max-width: 72ch; color: var(--color-muted); }
+  .section { padding: 2.75rem 0; }
+  .guides-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.35rem; }
+  .guide-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-ink);
+    border-left: 4px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .guide-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: var(--color-ink-subtle); }
+  .guide-card h2 { margin: 0; font-size: 1.25rem; line-height: 1.38; }
+  .guide-card h2 a { color: var(--color-ink); }
+  .guide-card h2 a:hover { color: var(--color-accent); }
+  .guide-card p { margin: 0; color: var(--color-ink-muted); font-size: 0.92rem; }
+  .guide-foot {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.84rem;
+    color: var(--color-ink-subtle);
+  }
+  .read-more { font-weight: 700; }
+  @media (max-width: 768px) {
+    .guides-grid { grid-template-columns: 1fr; }
+  }
+</style>

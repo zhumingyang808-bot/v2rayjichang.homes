@@ -1,0 +1,150 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+import { CLIENTS } from '../data/clients';
+
+const guides = await getCollection('guides');
+const wiki = await getCollection('wiki');
+
+const searchIndex = [
+  ...BRANDS.map((b) => ({
+    type: '机场品牌',
+    title: `#${String(b.rank).padStart(2, '0')} ${b.archiveId} ${b.name} — ${b.entryPriceText}`,
+    url: `/brands/${b.slug}/`,
+    text: `${b.name} ${b.archiveId} ${b.entryPriceText} ${b.couponCode ?? ''} ${b.summary} ${b.promoHighlights.join(' ')}`.toLowerCase(),
+  })),
+  ...CLIENTS.map((c) => ({
+    type: '客户端档案',
+    title: `${c.name} (${c.platforms.join(' / ')})`,
+    url: `/clients/${c.slug}/`,
+    text: `${c.name} ${c.aliases.join(' ')} ${c.core} ${c.protocols.join(' ')} ${c.summary}`.toLowerCase(),
+  })),
+  ...guides.map((g) => ({
+    type: '深度专题',
+    title: g.data.title,
+    url: `/guides/${g.id}/`,
+    text: `${g.data.title} ${g.data.description} ${g.data.keywords.join(' ')}`.toLowerCase(),
+  })),
+  ...wiki.map((w) => ({
+    type: '协议与排障',
+    title: w.data.title,
+    url: `/wiki/${w.id}/`,
+    text: `${w.data.title} ${w.data.description} ${w.data.keywords.join(' ')}`.toLowerCase(),
+  })),
+];
+
+const indexJson = JSON.stringify(searchIndex);
+---
+
+<BaseLayout
+  title="全站搜索：检索30家机场品牌、优惠码、客户端与V2Ray知识库"
+  description="即时搜索 V2Ray机场图鉴 收录的 30 家机场品牌档案、优惠码、6 个主流代理客户端档案及 20 篇协议与排障知识库文章。"
+  noindex={true}
+>
+  <section class="atlas-dark page-head">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <span>站内检索</span></div>
+      <h1>全站搜索：机场品牌、优惠码、客户端与 V2Ray 知识库</h1>
+      <div class="search-bar-wrap">
+        <label for="site-search-input" class="sr-only">搜索关键词</label>
+        <input
+          type="search"
+          id="site-search-input"
+          placeholder="输入机场名（如 快狸）、优惠码、客户端（如 v2rayN）或协议（如 VLESS）..."
+          autofocus
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="search-status mono" id="search-status">共索引 {searchIndex.length} 条记录，输入关键词开始筛选</div>
+      <div class="results-list" id="search-results">
+        {searchIndex.slice(0, 12).map((item) => (
+          <a href={item.url} class="result-item">
+            <span class="badge badge-accent mono">{item.type}</span>
+            <strong>{item.title}</strong>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ indexJson }}>
+  const items = JSON.parse(indexJson);
+  const input = document.getElementById('site-search-input');
+  const resultsEl = document.getElementById('search-results');
+  const statusEl = document.getElementById('search-status');
+
+  const params = new URLSearchParams(window.location.search);
+  const initialQ = params.get('q') || '';
+  if (input instanceof HTMLInputElement && initialQ) {
+    input.value = initialQ;
+  }
+
+  function runSearch() {
+    const q = input instanceof HTMLInputElement ? input.value.trim().toLowerCase() : '';
+    const matched = q ? items.filter((it) => it.text.includes(q) || it.title.toLowerCase().includes(q)) : items.slice(0, 12);
+    if (statusEl) {
+      statusEl.textContent = q ? `找到 ${matched.length} 条匹配结果` : `共索引 ${items.length} 条记录（默认显示前 12 条）`;
+    }
+    if (resultsEl) {
+      resultsEl.innerHTML = matched.length
+        ? matched
+            .map(
+              (it) => `
+          <a href="${it.url}" class="result-item">
+            <span class="badge badge-accent mono">${it.type}</span>
+            <strong>${it.title}</strong>
+          </a>`
+            )
+            .join('')
+        : '<div class="empty-state">未找到匹配结果，请尝试更换关键词（如 VLESS、快狸、Clash、不限时）。</div>';
+    }
+  }
+
+  input?.addEventListener('input', runSearch);
+  if (initialQ) runSearch();
+</script>
+
+<style>
+  .page-head { padding: 2.5rem 0; }
+  .breadcrumb { font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.75rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-head h1 { margin: 0 0 1.2rem; font-size: clamp(1.6rem, 2.5vw, 2.15rem); }
+  .search-bar-wrap input {
+    width: 100%;
+    max-width: 640px;
+    padding: 0.82rem 1.05rem;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--color-accent);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 1rem;
+  }
+  .section { padding: 2.5rem 0; }
+  .search-status { font-size: 0.84rem; color: var(--color-ink-subtle); margin-bottom: 1rem; }
+  .results-list { display: flex; flex-direction: column; gap: 0.65rem; }
+  .results-list :global(.result-item) {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.95rem 1.15rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-sm);
+    color: var(--color-ink);
+  }
+  .results-list :global(.result-item:hover) {
+    border-color: var(--color-accent);
+  }
+  .results-list :global(.empty-state) {
+    padding: 2rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-ink);
+    color: var(--color-ink-muted);
+  }
+</style>

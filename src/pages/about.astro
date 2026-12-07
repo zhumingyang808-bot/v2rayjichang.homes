@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_META } from '../data/navigation';
+---
+
+<BaseLayout
+  title="关于V2Ray机场图鉴：建设定位、资料核查原则与内容体系"
+  description="了解 V2Ray机场图鉴（v2rayjichang.homes）的建设定位、先看懂协议再选对订阅原则、30 家品牌资料核查机制与内容体系。"
+>
+  <section class="atlas-dark page-head">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <span>关于本站</span></div>
+      <h1>关于 {SITE_META.name}：建设原则与内容体系说明</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container prose" style="background:var(--color-surface);padding:2rem;border:1px solid var(--color-ink);">
+      <p><strong>{SITE_META.name}</strong>（<code>{SITE_META.domain}</code>）是一个围绕 V2Ray / Xray / sing-box 协议知识、代理客户端教程、订阅与线路原理、网络故障排查以及 30 家机场品牌档案建设的中文技术门户。</p>
+      <h2>我们的核心原则：先看懂协议，再选对订阅</h2>
+      <ul>
+        <li><strong>知识先行：</strong>将协议机制（VMess、VLESS、Reality、Trojan、Shadowsocks）与客户端操作讲清楚，帮助用户建立独立判断力。</li>
+        <li><strong>资料可追溯：</strong>区分“品牌公开宣传资料”与“本站独立实测”，未经实测的项目明确标注“本站未实测”。</li>
+        <li><strong>商业透明：</strong>明确公开前六名商业推荐顺序与第 7–30 名固定随机展示规则。</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .page-head { padding: 2.25rem 0; }
+  .breadcrumb { font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.6rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-head h1 { margin: 0; font-size: clamp(1.6rem, 2.5vw, 2.1rem); }
+  .section { padding: 2.5rem 0; }
+</style>

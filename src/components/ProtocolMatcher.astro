@@ -1,0 +1,295 @@
+---
+import { BRANDS } from '../data/brands';
+
+const previewJson = JSON.stringify(
+  BRANDS.map((b) => ({
+    rank: b.rank,
+    slug: b.slug,
+    name: b.name,
+    affUrl: b.affUrl,
+    couponCode: b.couponCode,
+    entryPriceText: b.entryPriceText,
+    entryPriceNum: b.entryPriceNum,
+    hasOnetimePlan: b.hasOnetimePlan,
+    protocols: b.protocols,
+    billingType: b.billingType,
+  }))
+);
+---
+
+<div class="matcher-panel" id="protocol-matcher">
+  <div class="matcher-header">
+    <div class="matcher-dots" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <span class="mono matcher-title">选型匹配器 · PROTOCOL &amp; BUDGET MATCHER</span>
+  </div>
+
+  <div class="matcher-body">
+    <div class="matcher-controls">
+      <div class="control-group">
+        <span class="control-label">按需求场景筛选：</span>
+        <div class="chip-group" role="tablist" aria-label="选型场景">
+          <button type="button" class="match-chip active" data-filter="top6">前六主推</button>
+          <button type="button" class="match-chip" data-filter="under20">≤20元高性价比</button>
+          <button type="button" class="match-chip" data-filter="onetime">不限时/永久包</button>
+          <button type="button" class="match-chip" data-filter="vless">VLESS / 专线</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="matcher-results" id="matcher-results">
+      {BRANDS.slice(0, 4).map((b) => (
+        <div class="matcher-row">
+          <div class="row-left">
+            <span class="row-rank mono">#{String(b.rank).padStart(2, '0')}</span>
+            <div>
+              <a href={`/brands/${b.slug}/`} class="row-name">{b.name}</a>
+              <div class="row-meta mono">{b.entryPriceText}</div>
+            </div>
+          </div>
+          <div class="row-right">
+            {b.couponCode && (
+              <button type="button" class="coupon-chip" data-copy-code={b.couponCode}>
+                {b.couponCode}
+              </button>
+            )}
+            <a
+              href={b.affUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              class="row-go"
+            >
+              直达 →
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="matcher-foot">
+      <span class="mono">共收录 30 家品牌 · 前 6 名为商业推荐排序</span>
+      <a href="/rankings/" class="matcher-all">查看完整 30 家对比表 →</a>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ previewJson }}>
+  const brands = JSON.parse(previewJson);
+  const resultsEl = document.getElementById('matcher-results');
+  const chips = document.querySelectorAll('#protocol-matcher .match-chip');
+
+  function renderList(filterKey) {
+    if (!resultsEl) return;
+    let filtered = brands;
+    if (filterKey === 'top6') {
+      filtered = brands.slice(0, 4);
+    } else if (filterKey === 'under20') {
+      filtered = brands.filter((b) => b.billingType !== 'onetime' && b.entryPriceNum <= 20).slice(0, 4);
+    } else if (filterKey === 'onetime') {
+      filtered = brands.filter((b) => b.hasOnetimePlan).slice(0, 4);
+    } else if (filterKey === 'vless') {
+      filtered = brands
+        .filter((b) =>
+          b.protocols.some((p) => p.includes('VLESS') || p.includes('IEPL') || p.includes('专线'))
+        )
+        .slice(0, 4);
+    }
+
+    resultsEl.innerHTML = filtered
+      .map(
+        (b) => `
+      <div class="matcher-row">
+        <div class="row-left">
+          <span class="row-rank mono">#${String(b.rank).padStart(2, '0')}</span>
+          <div>
+            <a href="/brands/${b.slug}/" class="row-name">${b.name}</a>
+            <div class="row-meta mono">${b.entryPriceText}</div>
+          </div>
+        </div>
+        <div class="row-right">
+          ${b.couponCode ? `<button type="button" class="coupon-chip" data-copy-code="${b.couponCode}">${b.couponCode}</button>` : ''}
+          <a href="${b.affUrl}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="row-go">直达 →</a>
+        </div>
+      </div>`
+      )
+      .join('');
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      renderList(chip.getAttribute('data-filter'));
+    });
+  });
+</script>
+
+<style>
+  .matcher-panel {
+    background-color: var(--bg-hero-elevated);
+    border: 1px solid var(--bg-hero-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-hero-panel);
+    overflow: hidden;
+  }
+
+  .matcher-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    background-color: #09101B;
+    border-bottom: 1px solid var(--bg-hero-border);
+  }
+
+  .matcher-dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .matcher-dots span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: #334155;
+  }
+
+  .matcher-dots span:first-child { background-color: #EF4444; }
+  .matcher-dots span:nth-child(2) { background-color: #F59E0B; }
+  .matcher-dots span:nth-child(3) { background-color: #10B981; }
+
+  .matcher-title {
+    font-size: 0.75rem;
+    color: var(--accent-cyan);
+    letter-spacing: 0.04em;
+  }
+
+  .matcher-body {
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .control-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-on-dark-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .match-chip {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--bg-hero-border);
+    color: var(--text-on-dark-muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.34rem 0.68rem;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+
+  .match-chip:hover {
+    color: #FFFFFF;
+    border-color: var(--accent-cyan);
+  }
+
+  .match-chip.active {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #FFFFFF;
+  }
+
+  .matcher-results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .matcher-results :global(.matcher-row) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.8rem;
+    background-color: rgba(11, 19, 32, 0.7);
+    border: 1px solid var(--bg-hero-border);
+    border-radius: var(--radius-md);
+  }
+
+  .matcher-results :global(.row-left) {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .matcher-results :global(.row-rank) {
+    font-size: 0.76rem;
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+
+  .matcher-results :global(.row-name) {
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.94rem;
+  }
+
+  .matcher-results :global(.row-name:hover) {
+    color: var(--accent-cyan);
+  }
+
+  .matcher-results :global(.row-meta) {
+    font-size: 0.75rem;
+    color: var(--text-on-dark-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+  }
+
+  .matcher-results :global(.row-right) {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .matcher-results :global(.row-go) {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background-color: rgba(6, 182, 212, 0.12);
+  }
+
+  .matcher-results :global(.row-go:hover) {
+    background-color: var(--accent-cyan);
+    color: #0B1320;
+  }
+
+  .matcher-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--text-on-dark-muted);
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--bg-hero-border);
+  }
+
+  .matcher-all {
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+</style>

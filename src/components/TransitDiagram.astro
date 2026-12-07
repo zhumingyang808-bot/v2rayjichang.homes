@@ -1,0 +1,128 @@
+---
+// 原创 SVG 线路示意图：概念性展示 公网直连 vs BGP/CN2 中转 vs IEPL/IPLC 跨境内网专线（不虚构实测速率或延迟数据）
+---
+
+<div class="transit-diagram-wrap">
+  <svg viewBox="0 0 910 260" class="transit-svg" role="img" aria-label="公网直连、BGP/CN2中转与IEPL/IPLC内网专线结构示意图">
+    <!-- Row 1: Direct -->
+    <g>
+      <text x="16" y="42" class="t-tag">ROUTE A · 公网直连</text>
+      <rect x="200" y="22" width="125" height="34" rx="3" class="t-box" />
+      <text x="262" y="43" text-anchor="middle" class="t-txt">本地宽带</text>
+
+      <line x1="325" y1="39" x2="670" y2="39" stroke="#787770" stroke-width="1.8" stroke-dasharray="5 5" />
+      <rect x="424" y="25" width="148" height="28" rx="14" fill="#32332F" stroke="#787770" />
+      <text x="498" y="43" text-anchor="middle" class="t-pill">公网国际出口（易波动）</text>
+
+      <rect x="670" y="22" width="190" height="34" rx="3" class="t-box" />
+      <text x="765" y="43" text-anchor="middle" class="t-txt">海外落地服务器</text>
+    </g>
+
+    <!-- Row 2: BGP / CN2 Transit -->
+    <g>
+      <text x="16" y="128" class="t-tag">ROUTE B · BGP / CN2 中转</text>
+      <rect x="200" y="108" width="125" height="34" rx="3" class="t-box" />
+      <text x="262" y="129" text-anchor="middle" class="t-txt">电信/联通/移动</text>
+
+      <line x1="325" y1="125" x2="395" y2="125" stroke="#D8D3C8" stroke-width="2" />
+      <rect x="395" y="108" width="150" height="34" rx="3" class="t-box-mid" />
+      <text x="470" y="129" text-anchor="middle" class="t-txt">国内 BGP 多线入口</text>
+
+      <line x1="545" y1="125" x2="670" y2="125" stroke="#D8D3C8" stroke-width="2" />
+      <rect x="670" y="108" width="190" height="34" rx="3" class="t-box" />
+      <text x="765" y="129" text-anchor="middle" class="t-txt">CN2 / 优化公网落地</text>
+    </g>
+
+    <!-- Row 3: IEPL / IPLC -->
+    <g>
+      <text x="16" y="214" class="t-tag-accent">ROUTE C · IEPL / IPLC 专线</text>
+      <rect x="200" y="194" width="125" height="34" rx="3" class="t-box" />
+      <text x="262" y="215" text-anchor="middle" class="t-txt">本地宽带就近接入</text>
+
+      <line x1="325" y1="211" x2="395" y2="211" stroke="#E65C35" stroke-width="2.4" />
+      <rect x="395" y="194" width="150" height="34" rx="3" class="t-box-accent" />
+      <text x="470" y="215" text-anchor="middle" class="t-txt-accent">深港 / 沪日专线入口</text>
+
+      <line x1="545" y1="211" x2="670" y2="211" stroke="#E65C35" stroke-width="2.8" />
+      <text x="608" y="203" text-anchor="middle" class="t-pill-accent">跨境内网点对点</text>
+
+      <rect x="670" y="194" width="190" height="34" rx="3" class="t-box-accent" />
+      <text x="765" y="215" text-anchor="middle" class="t-txt-accent">海外落地（绕过公网拥塞）</text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .transit-diagram-wrap {
+    overflow-x: auto;
+    border: 1px solid rgba(216, 211, 200, 0.22);
+    background-color: #1D1E1B;
+    border-radius: 4px;
+    padding: 0.75rem;
+  }
+
+  .transit-svg {
+    min-width: 720px;
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .t-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: #D8D3C8;
+    font-weight: 700;
+  }
+
+  .t-tag-accent {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: #E65C35;
+    font-weight: 700;
+  }
+
+  .t-box {
+    fill: #2A2B27;
+    stroke: #787770;
+    stroke-width: 1.2;
+  }
+
+  .t-box-mid {
+    fill: #2F302C;
+    stroke: #D8D3C8;
+    stroke-width: 1.4;
+  }
+
+  .t-box-accent {
+    fill: #3B231B;
+    stroke: #E65C35;
+    stroke-width: 1.6;
+  }
+
+  .t-txt {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    fill: #F3F0E8;
+  }
+
+  .t-txt-accent {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    fill: #FFFFFF;
+  }
+
+  .t-pill {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    fill: #D8D3C8;
+  }
+
+  .t-pill-accent {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    fill: #E65C35;
+  }
+</style>

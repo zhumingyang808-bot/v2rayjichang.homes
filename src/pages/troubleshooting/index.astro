@@ -1,0 +1,107 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getFaqsByCategories } from '../../data/faq-bank';
+
+const allWiki = await getCollection('wiki');
+const fixPosts = allWiki.filter((p) => p.data.hub === 'troubleshooting');
+const faqs = getFaqsByCategories(['网络故障问题', '订阅问题']);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="V2Ray故障排查手册：订阅更新失败、节点超时与DNS异常解决"
+  description="针对 V2Ray 订阅更新失败、节点连接超时、系统时间误差、DNS 解析异常与 TUN 模式回环冲突的标准化排查流程与快速定位清单。"
+  jsonLd={jsonLd}
+>
+  <section class="atlas-dark page-head">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <span>故障排查</span></div>
+      <span class="badge badge-accent mono">FIX-06 // TROUBLESHOOTING PLAYBOOK</span>
+      <h1>V2Ray 网络与客户端故障排查手册（订阅失效与超时定位）</h1>
+      <p class="head-desc">按低风险到高风险的顺序快速定位订阅失效、连接超时、DNS 错误与代理回环问题。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="hub-intro-grid">
+        <div class="hub-intro-box">
+          <h2>排查原则与适用场景</h2>
+          <p>
+            遇到节点突然全部不可用或订阅无法更新时，大多数故障并非服务商停服，而是由本地系统时间误差、旧代理回环、格式不匹配或 DNS 缓存冲突导致。排查过程中切勿将完整订阅链接截图发布到公开群组。
+          </p>
+        </div>
+        <div class="hub-intro-box">
+          <h2>高频故障分类索引</h2>
+          <ul>
+            <li><strong>订阅失败与格式：</strong><a href="/wiki/subscription-update-failed/">订阅更新失败六步排查</a> · <a href="/wiki/v2ray-subscription-formats/">订阅格式对照</a></li>
+            <li><strong>超时与 DNS 故障：</strong><a href="/wiki/connection-timeout-troubleshooting/">连接超时与时间/DNS 排查</a> · <a href="/wiki/latency-packet-loss-jitter/">延迟与丢包区分</a></li>
+            <li><strong>软件与接管冲突：</strong><a href="/wiki/tun-vs-system-proxy/">TUN 模式与系统代理冲突</a> · <a href="/clients/">客户端档案</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="article-grid">
+        {fixPosts.map((p) => (
+          <article class="arc-card">
+            <div class="arc-meta mono">
+              <span class="badge badge-ink">{p.data.archiveCode}</span>
+              <span>{p.data.readingTime}</span>
+            </div>
+            <h2><a href={`/wiki/${p.id}/`}>{p.data.title}</a></h2>
+            <p>{p.data.description}</p>
+            <a href={`/wiki/${p.id}/`} class="arc-go">查看排查步骤 →</a>
+          </article>
+        ))}
+      </div>
+
+      <div class="hub-faq">
+        <h2 class="sec-title">网络故障高频问答（FAQ）</h2>
+        {faqs.map((f) => (
+          <details class="faq-item" open>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head { padding: 2.5rem 0; }
+  .breadcrumb { font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.75rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-head h1 { margin: 0.6rem 0 0.75rem; font-size: clamp(1.65rem, 2.5vw, 2.2rem); }
+  .head-desc { margin: 0; max-width: 72ch; color: var(--color-muted); }
+  .section { padding: 2.5rem 0; }
+  .hub-intro-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+  .hub-intro-box { background: var(--color-surface); border: 1px solid var(--color-ink); padding: 1.35rem; }
+  .hub-intro-box h2 { margin: 0 0 0.75rem; font-size: 1.15rem; border-bottom: 2px solid var(--color-ink); padding-bottom: 0.35rem; }
+  .hub-intro-box p { margin: 0; font-size: 0.92rem; color: var(--color-ink-muted); }
+  .hub-intro-box ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.9rem; }
+  .sec-title { margin: 0 0 1.25rem; font-size: 1.35rem; border-left: 4px solid var(--color-accent); padding-left: 0.75rem; }
+  .article-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
+  .arc-card { background: var(--color-surface); border: 1px solid var(--color-ink); padding: 1.35rem; display: flex; flex-direction: column; gap: 0.65rem; }
+  .arc-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--color-ink-subtle); }
+  .arc-card h2 { margin: 0; font-size: 1.18rem; }
+  .arc-card h2 a { color: var(--color-ink); }
+  .arc-card h2 a:hover { color: var(--color-accent); }
+  .arc-card p { margin: 0; font-size: 0.9rem; color: var(--color-ink-muted); }
+  .arc-go { margin-top: auto; font-weight: 700; font-size: 0.88rem; }
+  .hub-faq { margin-top: 2.75rem; }
+  .faq-item { background: var(--color-surface); border: 1px solid var(--color-ink); padding: 0.9rem 1.15rem; margin-bottom: 0.6rem; }
+  .faq-item summary { font-weight: 700; cursor: pointer; }
+  .faq-item p { margin: 0.55rem 0 0; font-size: 0.92rem; color: var(--color-ink-muted); }
+  @media (max-width: 768px) { .hub-intro-grid, .article-grid { grid-template-columns: 1fr; } }
+</style>

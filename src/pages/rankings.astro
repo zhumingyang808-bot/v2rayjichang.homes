@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+import { SITE_META } from '../data/navigation';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026 V2Ray 机场排行榜（30家完整列表）',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: b.name,
+    url: `${SITE_META.domain}/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="2026 V2Ray机场排行榜：30家机场套餐价格、流量与优惠码对照表"
+  description="完整对照 30 家 V2Ray 机场入门价格、月付/不限时流量、单 GB 成本、优惠码与协议支持；前六名为固定重点推荐，第 7–30 名为固定随机展示，非性能测试排名。"
+  jsonLd={jsonLd}
+>
+  <section class="atlas-dark page-head">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <a href="/airports/">机场推荐</a> / <span>30家排行榜</span></div>
+      <h1>2026 V2Ray 机场排行榜与 30 家套餐价格对照表</h1>
+      <p class="head-desc">前六名（快狸、极连云、光年梯、大佬云、光速云、暮光加速）为固定推荐顺位；第七名以后为固定随机展示，并非本站性能测试排名。更多筛选功能请前往 <a href="/airports/" style="color:var(--color-accent);">机场推荐栏目首页</a>。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="table-box">
+        <table class="atlas-table">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>档案号</th>
+              <th>品牌名称</th>
+              <th>入门套餐 / 价格</th>
+              <th>计费周期</th>
+              <th>优惠码</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BRANDS.map((b) => (
+              <tr>
+                <td class="mono">#{String(b.rank).padStart(2, '0')}</td>
+                <td class="mono">{b.archiveId}</td>
+                <td><a href={`/brands/${b.slug}/`} style="font-weight:700;color:var(--color-ink);">{b.name}</a></td>
+                <td class="mono">{b.entryPriceText}</td>
+                <td>{b.billingCycleText}</td>
+                <td>
+                  {b.couponCode ? (
+                    <button type="button" class="coupon-chip" data-copy-code={b.couponCode}>{b.couponCode}</button>
+                  ) : (
+                    <span>暂无</span>
+                  )}
+                </td>
+                <td style="display:flex;gap:0.35rem;">
+                  <a href={`/brands/${b.slug}/`} class="btn btn-outline btn-xs">档案</a>
+                  <a href={b.affUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="btn btn-primary btn-xs">官网</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head { padding: 2.5rem 0; }
+  .breadcrumb { font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.7rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-head h1 { margin: 0 0 0.7rem; font-size: clamp(1.6rem, 2.5vw, 2.15rem); }
+  .head-desc { margin: 0; max-width: 75ch; color: var(--color-muted); }
+  .section { padding: 2.5rem 0; }
+  .table-box { overflow-x: auto; background: var(--color-surface); border: 2px solid var(--color-ink); }
+  .atlas-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .atlas-table th, .atlas-table td { padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--color-muted); text-align: left; }
+  .atlas-table th { background: var(--color-paper); font-weight: 700; white-space: nowrap; }
+  .btn-xs { padding: 0.3rem 0.6rem; font-size: 0.78rem; }
+</style>

@@ -1,0 +1,328 @@
+---
+import { PRIMARY_NAV, SITE_META } from '../data/navigation';
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="header-ribbon">
+    <div class="container ribbon-inner">
+      <span class="mono ribbon-left">
+        ATLAS ARCHIVE · {SITE_META.englishName.toUpperCase()} · {SITE_META.slogan}
+      </span>
+      <div class="ribbon-links">
+        <a href="/about/">关于本站</a>
+        <span aria-hidden="true">/</span>
+        <a href="/methodology/">评测方法</a>
+        <span aria-hidden="true">/</span>
+        <a href="/disclosure/">推广披露</a>
+        <span aria-hidden="true">/</span>
+        <a href="/tools/calculator/">倍率计算器</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-main">
+    <div class="container nav-bar">
+      <a href="/" class="brand-logo" aria-label={SITE_META.name}>
+        <span class="brand-seal mono" aria-hidden="true">V2</span>
+        <span class="brand-titles">
+          <strong>{SITE_META.name}</strong>
+          <small class="mono">{SITE_META.englishName}</small>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="主导航">
+        {PRIMARY_NAV.map((item) => {
+          const isActive =
+            item.href === '/'
+              ? currentPath === '/'
+              : currentPath.startsWith(item.href);
+          return (
+            <a
+              href={item.href}
+              class:list={['nav-link', { active: isActive }]}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
+
+      <div class="header-actions">
+        <a href="/search/" class="search-btn" aria-label="全站搜索">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <span>搜索</span>
+        </a>
+        <button
+          type="button"
+          class="mobile-toggle"
+          id="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="展开导航菜单"
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mobile-drawer" class="mobile-drawer" hidden>
+    <div class="container mobile-drawer-list">
+      {PRIMARY_NAV.map((item) => (
+        <a href={item.href} class="mobile-link">
+          <span class="mono mobile-code">{item.code}</span>
+          <span>{item.label}</span>
+        </a>
+      ))}
+      <div class="mobile-meta-links">
+        <a href="/search/">全站搜索</a>
+        <a href="/tools/calculator/">倍率计算器</a>
+        <a href="/methodology/">评测方法</a>
+        <a href="/disclosure/">推广披露</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background-color: var(--color-paper);
+    border-bottom: 2px solid var(--color-ink);
+  }
+
+  .header-ribbon {
+    background-color: var(--color-ink);
+    color: var(--color-muted);
+    font-size: 0.74rem;
+    padding: 0.34rem 0;
+  }
+
+  .ribbon-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .ribbon-left {
+    letter-spacing: 0.03em;
+    color: var(--color-paper);
+  }
+
+  .ribbon-links {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .ribbon-links a {
+    color: var(--color-muted);
+  }
+
+  .ribbon-links a:hover {
+    color: #FFFFFF;
+  }
+
+  .header-main {
+    padding: 0.72rem 0;
+  }
+
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--color-ink);
+    flex-shrink: 0;
+  }
+
+  .brand-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    border: 2px solid var(--color-accent);
+    font-weight: 800;
+    font-size: 0.9rem;
+    border-radius: var(--radius-xs);
+  }
+
+  .brand-titles {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.12;
+  }
+
+  .brand-titles strong {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-titles small {
+    font-size: 0.68rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .primary-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    flex-wrap: nowrap;
+  }
+
+  .nav-link {
+    color: var(--color-ink);
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.42rem 0.72rem;
+    border-radius: var(--radius-xs);
+    white-space: nowrap;
+  }
+
+  .nav-link:hover {
+    background-color: var(--color-muted-soft);
+    color: var(--color-ink);
+  }
+
+  .nav-link.active {
+    background-color: var(--color-accent);
+    color: #FFFFFF;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.75rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-xs);
+    color: var(--color-ink);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .search-btn:hover {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .mobile-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 36px;
+    height: 36px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-xs);
+    padding: 0 8px;
+    cursor: pointer;
+  }
+
+  .mobile-toggle span {
+    display: block;
+    height: 2px;
+    width: 100%;
+    background-color: var(--color-ink);
+  }
+
+  .mobile-drawer {
+    background-color: var(--color-paper-elevated);
+    border-top: 1px solid var(--color-muted);
+    padding: 0.85rem 0 1.25rem;
+  }
+
+  .mobile-drawer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .mobile-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-muted);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .mobile-code {
+    font-size: 0.74rem;
+    color: var(--color-accent);
+  }
+
+  .mobile-meta-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--color-muted);
+    font-size: 0.84rem;
+  }
+
+  @media (max-width: 1080px) {
+    .primary-nav {
+      display: none;
+    }
+    .mobile-toggle {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .ribbon-links {
+      display: none;
+    }
+    .search-btn span {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const drawer = document.getElementById('mobile-drawer');
+  if (toggleBtn && drawer) {
+    toggleBtn.addEventListener('click', () => {
+      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      toggleBtn.setAttribute('aria-expanded', String(!expanded));
+      if (expanded) {
+        drawer.setAttribute('hidden', '');
+      } else {
+        drawer.removeAttribute('hidden');
+      }
+    });
+  }
+</script>

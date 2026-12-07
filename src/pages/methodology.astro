@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="编辑与评测方法：品牌档案核查、实测边界与客户端验证规范"
+  description="说明 V2Ray机场图鉴 的 30 家机场档案编制方法、禁止虚构测速数据的实测边界、GitHub 官方客户端核查流程与更新机制。"
+>
+  <section class="atlas-dark page-head">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <span>编辑与评测方法</span></div>
+      <h1>编辑与评测方法：资料核查口径与独立实测边界</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container prose" style="background:var(--color-surface);padding:2rem;border:1px solid var(--color-ink);">
+      <h2>1. 品牌档案编制原则</h2>
+      <p>本站 30 家品牌档案均依据原始资料《00机场品牌信息31.txt》逐条核对整理，完整保留原始推广链接、协议格式、入门套餐价格与优惠码，不擅自篡改 HTTP/HTTPS 协议头或猜测未披露的价格。</p>
+      <h2>2. 严禁虚构测试数据</h2>
+      <p>在未完成跨运营商、跨时段独立测速前，本站绝不编造下载速度、延迟毫秒数、在线率或流媒体解锁结果，所有未实测项目均在品牌档案页显著位置标注“本站未实测”。</p>
+      <h2>3. 客户端安全核查</h2>
+      <p>所有客户端教程与档案仅引用官方 GitHub Releases、官方网站与官方 App Store 渠道，并标明内核与适用订阅格式。</p>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .page-head { padding: 2.25rem 0; }
+  .breadcrumb { font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.6rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-head h1 { margin: 0; font-size: clamp(1.6rem, 2.5vw, 2.1rem); }
+  .section { padding: 2.5rem 0; }
+</style>

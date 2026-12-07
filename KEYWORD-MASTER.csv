@@ -1,0 +1,35 @@
+keyword,parent_keyword,search_intent,target_url,page_type,cluster,priority,evidence,verified_date,cannibalization_status
+V2Ray机场,V2Ray机场,行业综合导航与协议入门,/,首页,A_核心行业词,P0,首页H1与核心栏目映射,2026-12-07,unique
+V2Ray机场推荐,V2Ray机场,商业选型与机场推荐,/airports/,一级专题,A_核心行业词,P0,机场推荐栏目首页,2026-12-07,unique
+V2Ray机场排行,V2Ray机场推荐,查看30家机场完整排序,/rankings/,排行榜页,A_核心行业词,P1,30家完整对照表,2026-12-07,unique
+V2Ray机场评测,V2Ray机场推荐,了解评测方法与真实边界,/methodology/,方法披露页,A_核心行业词,P1,评测方法说明页,2026-12-07,unique
+机场套餐性价比计算,V2Ray机场推荐,计算每GB单价与流量倍率,/tools/calculator/,工具页,A_核心行业词,P1,交互式倍率计算器,2026-12-07,unique
+快狸机场评测,V2Ray机场评测,查询快狸套餐价格与优惠码kl888,/brands/kuaili/,品牌档案页,B_品牌词,P0,00机场品牌信息31.txt,2026-12-07,unique
+极连云机场评测,V2Ray机场评测,查询极连云18元套餐与优惠码jly888,/brands/jilianyun/,品牌档案页,B_品牌词,P0,00机场品牌信息31.txt,2026-12-07,unique
+光年梯机场评测,V2Ray机场评测,查询光年梯18元110G套餐与优惠码gnt80,/brands/guangnianti/,品牌档案页,B_品牌词,P0,00机场品牌信息31.txt,2026-12-07,unique
+大佬云机场评测,V2Ray机场评测,查询大佬云19.9元套餐与优惠码dly88,/brands/dalaoyun/,品牌档案页,B_品牌词,P0,00机场品牌信息31.txt,2026-12-07,unique
+光速云机场评测,V2Ray机场评测,查询光速云17元月付及147元永久套餐,/brands/guangsuyun/,品牌档案页,B_品牌词,P0,00机场品牌信息31.txt,2026-12-07,unique
+暮光加速机场评测,V2Ray机场评测,查询暮光加速20元基础套餐,/brands/muguang/,品牌档案页,B_品牌词,P0,00机场品牌信息31.txt,2026-12-07,unique
+V2Ray是什么,V2Ray技术,理解V2Ray内核与工作原理,/wiki/what-is-v2ray/,知识文章,C_技术词,P0,Project V官方文档,2026-12-07,unique
+V2Ray Xray V2Fly区别,V2Ray是什么,区分三大核心分支与特性,/wiki/v2ray-vs-xray-vs-v2fly/,知识文章,C_技术词,P0,Xray/V2Fly仓库,2026-12-07,unique
+V2Ray机场是什么,V2Ray是什么,理解订阅制机场与VPN/VPS区别,/wiki/what-is-v2ray-airport/,知识文章,C_技术词,P1,概念科普,2026-12-07,unique
+VMess与VLESS区别,V2Ray技术,对比两代核心协议性能与时间依赖,/wiki/vmess-vs-vless/,知识文章,C_技术词,P0,Xray协议文档,2026-12-07,unique
+VLESS Reality是什么,V2Ray技术,理解无自签证书TLS伪装原理,/wiki/what-is-vless-reality/,知识文章,C_技术词,P0,XTLS/Reality规范,2026-12-07,unique
+Trojan协议是什么,V2Ray技术,理解HTTPS伪装与回落机制,/wiki/what-is-trojan-protocol/,知识文章,C_技术词,P1,Trojan规范,2026-12-07,unique
+Shadowsocks协议是什么,V2Ray技术,理解AEAD与SS-2022在专线中的作用,/wiki/what-is-shadowsocks-protocol/,知识文章,C_技术词,P1,SIP002/2022规范,2026-12-07,unique
+v2rayN教程,客户端,Windows安装与导入订阅,/wiki/v2rayn-setup-guide/,客户端教程,D_客户端词,P0,2dust/v2rayN,2026-12-07,unique
+v2rayNG教程,客户端,Android安装与分应用代理,/wiki/v2rayng-setup-guide/,客户端教程,D_客户端词,P0,2dust/v2rayNG,2026-12-07,unique
+v2rayN和v2rayNG区别,客户端,对比桌面与安卓端差异,/wiki/v2rayn-vs-v2rayng/,客户端对比,D_客户端词,P1,2dust官方仓库,2026-12-07,unique
+Shadowrocket导入教程,客户端,iPhone小火箭配置与外区ID安全,/wiki/shadowrocket-setup-guide/,客户端教程,D_客户端词,P0,App Store官方页,2026-12-07,unique
+Clash Verge Rev档案,客户端,桌面Mihomo客户端安装与覆写,/clients/clash-verge-rev/,客户端档案,D_客户端词,P0,clash-verge-rev仓库,2026-12-07,unique
+sing-box客户端档案,客户端,新一代统一内核安装与Profile,/clients/sing-box/,客户端档案,D_客户端词,P1,SagerNet/sing-box,2026-12-07,unique
+V2Ray订阅是什么,订阅与教程,理解订阅链接原理与Token安全,/wiki/what-is-v2ray-subscription/,知识文章,E_订阅词,P0,订阅机制原理,2026-12-07,unique
+V2Ray订阅格式有哪些,订阅与教程,对比Base64/Clash YAML/sing-box JSON,/wiki/v2ray-subscription-formats/,知识文章,E_订阅词,P0,格式规范对照,2026-12-07,unique
+V2Ray订阅更新失败排查,故障排查,解决拉取超时与格式报错,/wiki/subscription-update-failed/,故障排查,E_订阅词,P0,排障手册,2026-12-07,unique
+IEPL与IPLC区别,节点与线路,对比跨境内网专线代际差异,/wiki/iepl-vs-iplc/,技术专题,F_网络技术词,P0,传输网络原理,2026-12-07,unique
+BGP CN2与普通中转区别,节点与线路,理解三网优化与精品公网路由,/wiki/bgp-vs-cn2-vs-transit/,技术专题,F_网络技术词,P0,路由架构原理,2026-12-07,unique
+延迟丢包和抖动是什么,节点与线路,科学评估节点质量与真连接延迟,/wiki/latency-packet-loss-jitter/,知识文章,F_网络技术词,P1,网络指标定义,2026-12-07,unique
+TUN模式和系统代理区别,客户端,解决终端命令行不走代理与冲突,/wiki/tun-vs-system-proxy/,知识文章,F_网络技术词,P0,OSI网络层级对比,2026-12-07,unique
+V2Ray节点是什么,节点与线路,理解入口/落地IP与节点倍率,/wiki/what-is-v2ray-node/,知识文章,F_网络技术词,P1,节点架构解析,2026-12-07,unique
+V2Ray节点连接超时排查,故障排查,解决Timeout/时间偏差/DNS故障,/wiki/connection-timeout-troubleshooting/,故障排查,G_故障词,P0,故障排查手册,2026-12-07,unique
+ChatGPT与流媒体解锁说明,AI及流媒体,核验30家品牌AI与流媒体公开说明,/airports/,一级专题,H_AI及流媒体,P1,品牌公开资料汇总,2026-12-07,unique

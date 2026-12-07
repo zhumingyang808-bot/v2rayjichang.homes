@@ -1,0 +1,206 @@
+---
+import type { BrandItem } from '../data/brands';
+
+interface Props {
+  brand: BrandItem;
+  featured?: boolean;
+}
+
+const { brand, featured = false } = Astro.props;
+const perGb =
+  brand.entryTrafficGb
+    ? `¥${(brand.entryPriceNum / brand.entryTrafficGb).toFixed(2)}/GB`
+    : '待官网核实';
+---
+
+<article class:list={['brand-card', { featured }]} data-brand-slug={brand.slug}>
+  <div class="card-head">
+    <div class="card-id-row">
+      <span class="archive-tag mono">{brand.archiveId}</span>
+      <span class="rank-tag mono">#{String(brand.rank).padStart(2, '0')}</span>
+    </div>
+    {brand.isTopSix ? (
+      <span class="badge badge-accent">重点推荐</span>
+    ) : (
+      <span class="badge">随机序列</span>
+    )}
+  </div>
+
+  <h3 class="brand-title">
+    <a href={`/brands/${brand.slug}/`}>{brand.name}</a>
+  </h3>
+
+  <p class="brand-desc">{brand.summary}</p>
+
+  <div class="spec-grid">
+    <div class="spec-cell">
+      <span class="spec-k">入门套餐</span>
+      <strong class="spec-v mono">{brand.entryPriceText}</strong>
+    </div>
+    <div class="spec-cell">
+      <span class="spec-k">单价参考</span>
+      <strong class="spec-v mono">{perGb}</strong>
+    </div>
+  </div>
+
+  <div class="card-tags">
+    {brand.protocols.slice(0, 1).map((p) => <span class="badge">{p}</span>)}
+    {brand.hasOnetimePlan && <span class="badge badge-accent">含不限时包</span>}
+    {brand.foundedYear && <span class="badge mono">始于 {brand.foundedYear}</span>}
+  </div>
+
+  <div class="card-foot">
+    <div>
+      {brand.couponCode ? (
+        <button type="button" class="coupon-chip" data-copy-code={brand.couponCode}>
+          优惠码: {brand.couponCode}
+        </button>
+      ) : (
+        <span class="no-code">暂无优惠码</span>
+      )}
+    </div>
+    <div class="card-actions">
+      <a href={`/brands/${brand.slug}/`} class="btn btn-outline btn-xs">评测档案</a>
+      <a
+        href={brand.affUrl}
+        target="_blank"
+        rel="nofollow sponsored noopener noreferrer"
+        class="btn btn-primary btn-xs"
+      >
+        直达官网
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .brand-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-sm);
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .brand-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--color-ink);
+  }
+
+  .brand-card.featured {
+    border-top: 4px solid var(--color-accent);
+    background-color: var(--color-paper-elevated);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .card-id-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .archive-tag {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.14rem 0.42rem;
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .rank-tag {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-ink-muted);
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 1.16rem;
+    font-weight: 800;
+  }
+
+  .brand-title a {
+    color: var(--color-ink);
+  }
+
+  .brand-title a:hover {
+    color: var(--color-accent);
+  }
+
+  .brand-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--color-ink-muted);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    background-color: var(--color-paper);
+    border: 1px solid var(--color-muted);
+  }
+
+  .spec-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .spec-k {
+    font-size: 0.72rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .spec-v {
+    font-size: 0.84rem;
+    color: var(--color-ink);
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .card-foot {
+    margin-top: auto;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--color-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .no-code {
+    font-size: 0.78rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .btn-xs {
+    padding: 0.34rem 0.65rem;
+    font-size: 0.8rem;
+  }
+</style>

@@ -12,7 +12,7 @@ export const SITE_META = {
   domain: 'https://v2rayjichang.homes',
   tagline: 'V2Ray技术知识、机场推荐、品牌档案、独立评测、客户端教程、订阅知识与网络故障排查综合门户。',
   updatedAt: '2026-12-07',
-  devNoindex: true, // 开发阶段保持 noindex，正式上线验收后可切换为 false
+  devNoindex: false, // 已切换为正式上线可索引状态
 };
 
 export const PRIMARY_NAV: NavItem[] = [

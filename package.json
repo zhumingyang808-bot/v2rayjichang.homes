@@ -9,7 +9,11 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "verify": "node scripts/verify-site.mjs"
+    "verify": "node scripts/verify-site.mjs",
+    "indexnow:baseline": "node scripts/indexnow-baseline.mjs",
+    "indexnow:dry": "node scripts/indexnow-dryrun.mjs",
+    "indexnow:verify": "node scripts/indexnow-verify.mjs",
+    "indexnow:submit": "node scripts/indexnow-submit.mjs"
   },
   "dependencies": {
     "astro": "^5.7.13",

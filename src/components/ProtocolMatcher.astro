@@ -54,14 +54,18 @@ const previewJson = JSON.stringify(
                 {b.couponCode}
               </button>
             )}
-            <a
-              href={b.affUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              class="row-go"
-            >
-              直达 →
-            </a>
+            {b.suspendOutbound || b.affUrl.startsWith('http://') ? (
+              <span class="row-go" style="opacity:0.7;cursor:not-allowed;">核验中</span>
+            ) : (
+              <a
+                href={b.affUrl}
+                target="_blank"
+                rel="sponsored nofollow noopener noreferrer"
+                class="row-go"
+              >
+                直达 →
+              </a>
+            )}
           </div>
         </div>
       ))}
@@ -85,7 +89,7 @@ const previewJson = JSON.stringify(
     if (filterKey === 'top6') {
       filtered = brands.slice(0, 4);
     } else if (filterKey === 'under20') {
-      filtered = brands.filter((b) => b.billingType !== 'onetime' && b.entryPriceNum <= 20).slice(0, 4);
+      filtered = brands.filter((b) => b.billingType === 'monthly' && b.entryPriceNum <= 20).slice(0, 4);
     } else if (filterKey === 'onetime') {
       filtered = brands.filter((b) => b.hasOnetimePlan).slice(0, 4);
     } else if (filterKey === 'vless') {
@@ -109,7 +113,7 @@ const previewJson = JSON.stringify(
         </div>
         <div class="row-right">
           ${b.couponCode ? `<button type="button" class="coupon-chip" data-copy-code="${b.couponCode}">${b.couponCode}</button>` : ''}
-          <a href="${b.affUrl}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="row-go">直达 →</a>
+          ${b.suspendOutbound || b.affUrl.startsWith('http://') ? `<span class="row-go" style="opacity:0.7;cursor:not-allowed;">核验中</span>` : `<a href="${b.affUrl}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="row-go">直达 →</a>`}
         </div>
       </div>`
       )

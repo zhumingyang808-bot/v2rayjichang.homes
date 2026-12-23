@@ -3,7 +3,7 @@ archiveCode: 'CLI-02'
 hub: 'tutorials'
 title: 'TUN模式和系统代理有什么区别？客户端流量接管层级与分流指南'
 seoTitle: 'TUN模式和系统代理有什么区别？客户端流量接管与分流配置对比'
-description: '对比代理客户端系统代理与 TUN 虚拟网卡模式在网络层级、权限要求、终端与游戏代理、UDP 支持及路由冲突上的核心差异。'
+description: '为什么浏览器能打开外网但终端命令行、Git 或游戏连不上？系统对比系统代理与 TUN 虚拟网卡在网络层级、管理员权限、UDP 接管与路由冲突上的差异，帮桌面与移动端用户选对代理模式。'
 answerFirst: '系统代理工作在应用层，仅暴露 HTTP/SOCKS 端口，适合浏览器和常规办公软件，几乎不与网游加速器冲突；TUN 模式工作在网络层，通过创建虚拟网卡接管全系统所有 IP 数据包，适合终端命令行（Git/npm/Docker）及忽略系统代理的桌面客户端，但可能与国内 VPN/加速器产生路由冲突。'
 category: '客户端'
 updatedAt: '2026-12-07'
@@ -27,7 +27,7 @@ faqs:
 
 几乎所有开发者或进阶用户都遇到过这样的问题：明明 [v2rayN](/clients/v2rayn/) 或 [Clash Verge Rev](/clients/clash-verge-rev/) 已经连接成功，Chrome 浏览器也能流畅打开 Google 和 GitHub，但一打开 Windows 终端或 PowerShell 执行 `git clone`、`npm install` 或 `curl`，却依然提示连接超时。
 
-造成这一现象的根本原因，就在于**「系统代理（System Proxy）」与「TUN 模式（虚拟网卡）」工作在完全不同的网络层级**。
+造成这一现象的根本原因，就在于「系统代理（System Proxy）」与「TUN 模式（虚拟网卡）」**工作在完全不同的网络层级**。
 
 ## 二、工作层级与工程特性全面对照
 

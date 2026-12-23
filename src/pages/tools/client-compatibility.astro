@@ -1,0 +1,362 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_META } from '../../data/navigation';
+
+interface CompatRecord {
+  id: string;
+  name: string;
+  kind: '品牌自研专用客户端' | '第三方配套应用' | '开源通用客户端' | '兼容状态待核实';
+  osList: Array<'Windows' | 'macOS' | 'Linux' | 'Android' | 'iOS'>;
+  providerOrDev: string;
+  protocolsOrMode: string;
+  sourceNote: string;
+  officialLinkText: string;
+  officialHref: string;
+  isExternal: boolean;
+  checkedAt: string;
+  detailHref: string;
+}
+
+const COMPAT_RECORDS: CompatRecord[] = [
+  {
+    id: 'kuaili-desktop-android',
+    name: '快狸专用客户端（Windows / macOS / Android）',
+    kind: '品牌自研专用客户端',
+    osList: ['Windows', 'macOS', 'Android'],
+    providerOrDev: '快狸官方（自研专用客户端）',
+    protocolsOrMode: '账号登录即用，减少跨应用复制配置',
+    sourceNote: '经站主最新核实（2026-12-23），明确覆盖 Windows、macOS 与 Android 端；通用第三方订阅兼容性未经确认，不作承诺。',
+    officialLinkText: '查看快狸品牌档案',
+    officialHref: '/brands/kuaili/',
+    isExternal: false,
+    checkedAt: '2026-12-23',
+    detailHref: '/brands/kuaili/',
+  },
+  {
+    id: 'nextin-ios',
+    name: 'Nextin（快狸 iOS 端配套应用）',
+    kind: '第三方配套应用',
+    osList: ['iOS'],
+    providerOrDev: 'NEXTIN INC（App Store 登记开发者）',
+    protocolsOrMode: 'iOS 端配套接入应用（非快狸自研）',
+    sourceNote: 'App Store 官方页面核验开发者主体为 NEXTIN INC（App ID: id6754002454），属于快狸在 iOS 端配套使用的第三方应用。',
+    officialLinkText: 'App Store 官方页 ↗',
+    officialHref: 'https://apps.apple.com/us/app/nextin/id6754002454',
+    isExternal: true,
+    checkedAt: '2026-12-23',
+    detailHref: '/brands/kuaili/',
+  },
+  {
+    id: 'v2rayn',
+    name: 'v2rayN',
+    kind: '开源通用客户端',
+    osList: ['Windows', 'Linux', 'macOS'],
+    providerOrDev: '2dust（GitHub 开源）',
+    protocolsOrMode: 'Xray-core / sing-box / Mihomo 多内核，支持 Base64 与 URI',
+    sourceNote: 'GitHub Releases 官方仓库核查，桌面主力工具，支持系统代理与 TUN 模式。',
+    officialLinkText: '查看 v2rayN 官方档案',
+    officialHref: '/clients/v2rayn/',
+    isExternal: false,
+    checkedAt: '2026-12-23',
+    detailHref: '/wiki/v2rayn-setup-guide/',
+  },
+  {
+    id: 'v2rayng',
+    name: 'v2rayNG',
+    kind: '开源通用客户端',
+    osList: ['Android'],
+    providerOrDev: '2dust（GitHub / F-Droid 开源）',
+    protocolsOrMode: 'Xray-core，支持 Base64 通用订阅与分应用代理',
+    sourceNote: 'GitHub Releases 与 F-Droid 两个开源渠道签名不同，切勿混装覆盖。',
+    officialLinkText: '查看 v2rayNG 教程',
+    officialHref: '/wiki/v2rayng-setup-guide/',
+    isExternal: false,
+    checkedAt: '2026-12-23',
+    detailHref: '/wiki/v2rayng-setup-guide/',
+  },
+  {
+    id: 'clash-verge-rev',
+    name: 'Clash Verge Rev',
+    kind: '开源通用客户端',
+    osList: ['Windows', 'macOS', 'Linux'],
+    providerOrDev: 'clash-verge-rev 开源社区',
+    protocolsOrMode: 'Mihomo (Clash.Meta) 内核，原生支持 Clash YAML 与规则分流',
+    sourceNote: '原版 Clash for Windows 停更后的活跃桌面继任方案，支持服务模式 TUN。',
+    officialLinkText: '查看 Clash Verge Rev 档案',
+    officialHref: '/clients/clash-verge-rev/',
+    isExternal: false,
+    checkedAt: '2026-12-23',
+    detailHref: '/clients/clash-verge-rev/',
+  },
+  {
+    id: 'shadowrocket',
+    name: 'Shadowrocket（小火箭）',
+    kind: '开源通用客户端',
+    osList: ['iOS', 'macOS'],
+    providerOrDev: 'Shadow Launch Technology Limited（App Store 付费）',
+    protocolsOrMode: '自研闭源核心，兼容 Base64 / 节点 URI / VLESS Reality / Trojan',
+    sourceNote: '仅限外区 Apple ID 在 App Store 正版购买，切勿在系统 iCloud 登录共享账号。',
+    officialLinkText: '查看 Shadowrocket 档案',
+    officialHref: '/clients/shadowrocket/',
+    isExternal: false,
+    checkedAt: '2026-12-23',
+    detailHref: '/wiki/shadowrocket-setup-guide/',
+  },
+  {
+    id: 'hiddify',
+    name: 'Hiddify',
+    kind: '开源通用客户端',
+    osList: ['Windows', 'macOS', 'Linux', 'Android', 'iOS'],
+    providerOrDev: 'hiddify（GitHub 开源）',
+    protocolsOrMode: 'sing-box 内核，全平台自动识别多格式订阅',
+    sourceNote: '适合需要一套界面跨电脑和手机同步操作的用户。',
+    officialLinkText: '查看 Hiddify 档案',
+    officialHref: '/clients/hiddify/',
+    isExternal: false,
+    checkedAt: '2026-12-23',
+    detailHref: '/clients/hiddify/',
+  },
+  {
+    id: 'karing',
+    name: 'Karing',
+    kind: '开源通用客户端',
+    osList: ['Windows', 'macOS', 'Linux', 'Android', 'iOS'],
+    providerOrDev: 'KaringX（开源跨平台）',
+    protocolsOrMode: 'sing-box 内核，原生兼容 Clash YAML 与 V2Ray 通用订阅',
+    sourceNote: 'iOS 端可作为 Shadowrocket 的免费替代方案之一（需外区 App Store）。',
+    officialLinkText: '查看 Karing 档案',
+    officialHref: '/clients/karing/',
+    isExternal: false,
+    checkedAt: '2026-12-23',
+    detailHref: '/clients/karing/',
+  },
+  {
+    id: 'sing-box-native',
+    name: 'sing-box 原生客户端',
+    kind: '开源通用客户端',
+    osList: ['Windows', 'macOS', 'Linux', 'Android', 'iOS'],
+    providerOrDev: 'SagerNet（GitHub 开源）',
+    protocolsOrMode: 'sing-box 原生 JSON Profile，支持 VLESS/Reality/Hysteria2',
+    sourceNote: '面向进阶与开发者用户，对机场是否提供原生 sing-box JSON 订阅有要求。',
+    officialLinkText: '查看 sing-box 档案',
+    officialHref: '/clients/sing-box/',
+    isExternal: false,
+    checkedAt: '2026-12-23',
+    detailHref: '/clients/sing-box/',
+  },
+  {
+    id: 'unverified-standard-brands',
+    name: '其余常规订阅制机场的协议与客户端兼容',
+    kind: '兼容状态待核实',
+    osList: ['Windows', 'macOS', 'Linux', 'Android', 'iOS'],
+    providerOrDev: '各服务商官方用户面板（以开通后下发格式为准）',
+    protocolsOrMode: '常见为 Base64 / Clash YAML / sing-box，具体支持项需在官网核实',
+    sourceNote: '本站不根据品牌名称自动推断某家机场必然支持特定客户端或协议；如飞猫等标注特殊导入需联系在线客服。',
+    officialLinkText: '查看 30 家品牌档案',
+    officialHref: '/airports/',
+    isExternal: false,
+    checkedAt: '2026-12-23',
+    detailHref: '/wiki/v2ray-dedicated-vs-standard-client/',
+  },
+];
+
+const recordsJson = JSON.stringify(COMPAT_RECORDS);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'V2Ray客户端兼容性查询：按系统与客户端类型筛选',
+  description: '按 Windows、macOS、Linux、Android、iOS 筛选品牌自研专用客户端、第三方配套应用、开源通用客户端与待核实兼容边界。',
+  url: `${SITE_META.domain}/tools/client-compatibility/`,
+  dateModified: '2026-12-23',
+};
+---
+
+<BaseLayout
+  title="V2Ray客户端兼容性查询：Windows/macOS/iOS/Android适配矩阵"
+  description="按 Windows、macOS、Linux、Android 与 iOS 一键查询代理客户端真实兼容关系，明确区分品牌自研专用客户端、第三方配套应用（如 Nextin）、开源通用客户端与未经确认的兼容边界。"
+  jsonLd={jsonLd}
+>
+  <section class="atlas-dark page-head">
+    <div class="container">
+      <div class="breadcrumb mono"><a href="/">首页</a> / <a href="/clients/">客户端手册</a> / <span>兼容性查询</span></div>
+      <span class="badge badge-accent mono">TOOL-03 // VERIFIED CLIENT COMPATIBILITY MATRIX</span>
+      <h1>客户端与系统兼容性查询工具</h1>
+      <p class="head-desc">
+        严格依据官方仓库、App Store 开发者登记与已核实资料整理，明确区分“品牌自研专用客户端”“第三方配套应用”“开源通用客户端”与“待官网确认项”，不凭品牌名称自动推断兼容关系。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-panel">
+        <div class="filter-row">
+          <span class="mono f-label">操作系统：</span>
+          <div class="chip-row" id="os-chips">
+            <button type="button" class="f-chip active" data-os="all">全部系统</button>
+            <button type="button" class="f-chip" data-os="Windows">Windows</button>
+            <button type="button" class="f-chip" data-os="macOS">macOS</button>
+            <button type="button" class="f-chip" data-os="Linux">Linux</button>
+            <button type="button" class="f-chip" data-os="Android">Android</button>
+            <button type="button" class="f-chip" data-os="iOS">iOS</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <span class="mono f-label">客户端类型：</span>
+          <div class="chip-row" id="kind-chips">
+            <button type="button" class="f-chip active" data-kind="all">全部类型</button>
+            <button type="button" class="f-chip" data-kind="品牌自研专用客户端">品牌自研专用客户端</button>
+            <button type="button" class="f-chip" data-kind="第三方配套应用">第三方配套应用</button>
+            <button type="button" class="f-chip" data-kind="开源通用客户端">开源通用客户端</button>
+            <button type="button" class="f-chip" data-kind="兼容状态待核实">兼容状态待核实</button>
+          </div>
+        </div>
+        <div class="mono meta-line" id="compat-count">共显示 {COMPAT_RECORDS.length} 条已核查记录</div>
+      </div>
+
+      <div class="compat-grid" id="compat-results">
+        {COMPAT_RECORDS.map((r) => (
+          <article class="compat-card">
+            <div class="c-head">
+              <span class:list={['badge', r.kind === '品牌自研专用客户端' || r.kind === '第三方配套应用' ? 'badge-accent' : 'badge-ink']}>
+                {r.kind}
+              </span>
+              <span class="mono c-date">核查：{r.checkedAt}</span>
+            </div>
+            <h2>{r.name}</h2>
+            <div class="os-tags">
+              {r.osList.map((os) => <span class="os-pill mono">{os}</span>)}
+            </div>
+            <p class="c-row"><strong>开发/来源主体：</strong>{r.providerOrDev}</p>
+            <p class="c-row"><strong>接入与协议特点：</strong>{r.protocolsOrMode}</p>
+            <p class="c-note">{r.sourceNote}</p>
+            <div class="c-foot">
+              {r.isExternal ? (
+                <a href={r.officialHref} target="_blank" rel="noopener noreferrer" class="text-link">{r.officialLinkText}</a>
+              ) : (
+                <a href={r.officialHref} class="text-link">{r.officialLinkText} →</a>
+              )}
+              <a href={r.detailHref} class="text-link">关联说明 →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="ref-box">
+        <p>
+          <strong>延伸阅读：</strong>还不确定该选自带专用客户端还是开源通用客户端？建议阅读<a href="/wiki/v2ray-dedicated-vs-standard-client/">《V2Ray机场与自带专用客户端机场有什么区别？》</a>与<a href="/wiki/v2ray-subscription-formats/">《V2Ray订阅格式详解》</a>。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ recordsJson }}>
+  const records = JSON.parse(recordsJson);
+  const osBtns = document.querySelectorAll('#os-chips .f-chip');
+  const kindBtns = document.querySelectorAll('#kind-chips .f-chip');
+  const countEl = document.getElementById('compat-count');
+  const resultsEl = document.getElementById('compat-results');
+
+  let activeOs = 'all';
+  let activeKind = 'all';
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function render() {
+    const filtered = records.filter((r) => {
+      if (activeOs !== 'all' && !r.osList.includes(activeOs)) return false;
+      if (activeKind !== 'all' && r.kind !== activeKind) return false;
+      return true;
+    });
+    if (countEl) countEl.textContent = `共匹配 ${filtered.length} / ${records.length} 条已核查记录`;
+    if (!resultsEl) return;
+
+    if (filtered.length === 0) {
+      resultsEl.innerHTML = `<div class="empty-box">当前筛选条件下暂无已核实的匹配条目。请切换系统或客户端类型重新查看。</div>`;
+      return;
+    }
+
+    resultsEl.innerHTML = filtered.map((r) => {
+      const badgeCls = r.kind === '品牌自研专用客户端' || r.kind === '第三方配套应用' ? 'badge badge-accent' : 'badge badge-ink';
+      const linkHtml = r.isExternal
+        ? `<a href="${esc(r.officialHref)}" target="_blank" rel="noopener noreferrer" class="text-link">${esc(r.officialLinkText)}</a>`
+        : `<a href="${esc(r.officialHref)}" class="text-link">${esc(r.officialLinkText)} →</a>`;
+      return `
+        <article class="compat-card">
+          <div class="c-head">
+            <span class="${badgeCls}">${esc(r.kind)}</span>
+            <span class="mono c-date">核查：${esc(r.checkedAt)}</span>
+          </div>
+          <h2>${esc(r.name)}</h2>
+          <div class="os-tags">${r.osList.map((os) => `<span class="os-pill mono">${esc(os)}</span>`).join('')}</div>
+          <p class="c-row"><strong>开发/来源主体：</strong>${esc(r.providerOrDev)}</p>
+          <p class="c-row"><strong>接入与协议特点：</strong>${esc(r.protocolsOrMode)}</p>
+          <p class="c-note">${esc(r.sourceNote)}</p>
+          <div class="c-foot">
+            ${linkHtml}
+            <a href="${esc(r.detailHref)}" class="text-link">关联说明 →</a>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  osBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      osBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeOs = btn.getAttribute('data-os') || 'all';
+      render();
+    });
+  });
+
+  kindBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      kindBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      render();
+    });
+  });
+</script>
+
+<style>
+  .page-head { padding: 2.5rem 0; }
+  .breadcrumb { font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.65rem; }
+  .breadcrumb a { color: var(--color-accent); }
+  .page-head h1 { margin: 0.55rem 0 0.65rem; font-size: clamp(1.55rem, 2.7vw, 2.2rem); }
+  .head-desc { max-width: 76ch; color: var(--color-muted); margin: 0; line-height: 1.75; }
+
+  .section { padding: 2.25rem 0 3.5rem; }
+  .filter-panel { background: var(--color-surface); border: 1px solid var(--color-ink); padding: 1.25rem; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.85rem; }
+  .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+  .f-label { font-size: 0.8rem; color: var(--color-ink-muted); min-width: 82px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .f-chip { padding: 0.34rem 0.72rem; border: 1px solid var(--color-ink); background: var(--color-paper); color: var(--color-ink); font-size: 0.82rem; cursor: pointer; }
+  .f-chip.active { background: var(--color-ink); color: var(--color-paper); }
+  .meta-line { font-size: 0.82rem; color: var(--color-ink-muted); }
+
+  .compat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  :global(.compat-card) { background: var(--color-surface); border: 1px solid var(--color-ink); padding: 1.25rem; display: flex; flex-direction: column; gap: 0.55rem; }
+  :global(.c-head) { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  :global(.c-date) { font-size: 0.76rem; color: var(--color-ink-muted); }
+  :global(.compat-card h2) { margin: 0.1rem 0; font-size: 1.06rem; }
+  :global(.os-tags) { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.25rem; }
+  :global(.os-pill) { font-size: 0.75rem; padding: 0.14rem 0.48rem; background: var(--color-paper); border: 1px solid var(--color-border-strong); color: var(--color-ink); }
+  :global(.c-row) { margin: 0; font-size: 0.88rem; line-height: 1.65; color: var(--color-ink-soft); }
+  :global(.c-note) { margin: 0.2rem 0 0; font-size: 0.84rem; line-height: 1.65; color: var(--color-ink-muted); }
+  :global(.c-foot) { margin-top: auto; padding-top: 0.65rem; border-top: 1px dashed var(--color-border-strong); display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; font-size: 0.85rem; }
+  :global(.empty-box) { grid-column: 1 / -1; background: var(--color-surface); border: 1px solid var(--color-ink); padding: 1.5rem; text-align: center; }
+
+  .ref-box { margin-top: 1.75rem; background: var(--color-paper-elevated); border: 1px solid var(--color-border-strong); padding: 1rem 1.2rem; font-size: 0.88rem; }
+  .ref-box p { margin: 0; line-height: 1.7; }
+  .ref-box a { color: var(--color-accent); text-decoration: underline; }
+
+  @media (max-width: 900px) {
+    .compat-grid { grid-template-columns: 1fr; }
+  }
+</style>

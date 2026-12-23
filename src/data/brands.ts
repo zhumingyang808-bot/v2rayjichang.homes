@@ -13,7 +13,10 @@ export interface BrandItem {
   entryPriceNum: number;
   entryTrafficGb: number | null;
   billingCycleText: string;
-  billingType: 'monthly' | 'onetime' | 'hybrid';
+  billingType: 'monthly' | 'onetime' | 'hybrid' | 'pending';
+  suspendOutbound?: boolean;
+  clientMode?: 'dedicated' | 'standard' | 'unverified';
+  nextinAppUrl?: string;
   hasOnetimePlan: boolean;
   onetimePlanText?: string;
   multiplierNote: string;
@@ -32,8 +35,8 @@ export interface BrandItem {
 }
 
 /**
- * 严格遵循项目专属总指令第 04 节固定排名（1-6 固定主推，7-30 固定展示顺序）
- * 与《00机场品牌信息31.txt》原始 URL、参数、优惠码（含文末补充清单）
+ * 30 家服务商固定展示顺位（第 1-6 名为合作推荐顺位，第 7-30 名为常规目录顺位）
+ * 所有原始推广链接与参数保持原样，未核实字段明确标注待确认。
  */
 export const BRANDS: BrandItem[] = [
   {
@@ -42,38 +45,39 @@ export const BRANDS: BrandItem[] = [
     slug: 'kuaili',
     name: '快狸',
     affUrl: 'https://aolaiyun01.kuailiaff.com/#/?code=OYKzjZdm',
-    couponCode: 'kl888',
+    couponCode: null,
+    couponNote: '当前未确认有效的现行折扣码，结账金额请以官网套餐页实时显示为准。',
     foundedYear: '2023',
-    entryPlanName: '小狸月付包 / 轻量森狸年付套餐',
-    entryPriceText: '12元/月 100GB（另有 8元/66GB 轻量森狸年付套餐）',
-    entryPriceNum: 12,
-    entryTrafficGb: 100,
-    billingCycleText: '月付 / 年付 / 永久不限时',
-    billingType: 'hybrid',
-    hasOnetimePlan: true,
-    onetimePlanText: '狸王-永久不限时套餐 99元/100GB',
-    multiplierNote: '具体各节点流量倍率以官网实时订阅下发为准，建议在客户端节点名称中核对倍率标识。',
-    protocols: ['VLESS', 'V2Ray/通用订阅'],
-    nodeRegions: '节点覆盖 60+（香港×20、台湾×10、日本×10、新加坡×10、美国×10 等）',
-    lineSummary: '品牌公开资料标注采用 IEPL 专线、三网优化与智能负载均衡架构。',
-    clientCompatibility: '支持 VLESS 及通用订阅格式，兼容 v2rayN、v2rayNG、Clash Verge Rev、Shadowrocket、Hiddify，并提供自研客户端。',
-    aiAndStreaming: '品牌宣传标注“流媒体全解锁、AI 全解锁”，实际可用性随地区与节点变化，本站未实测。',
-    summary: '专为极客、跨境电商、设计师及外贸企业打造的新一代网络加速服务商，以“快”与“灵动”为理念，支持 VLESS 协议与 IEPL 专线，且不限制同时使用客户端数量。',
+    entryPlanName: '官网现行入门套餐',
+    entryPriceText: '15元起（流量与周期以官网为准）',
+    entryPriceNum: 15,
+    entryTrafficGb: null,
+    billingCycleText: '计费周期待核实',
+    billingType: 'pending',
+    clientMode: 'dedicated',
+    nextinAppUrl: 'https://apps.apple.com/us/app/nextin/id6754002454',
+    hasOnetimePlan: false,
+    multiplierNote: '具体套餐流量额度、计费周期与节点倍率以快狸官网最新结算页说明为准。',
+    protocols: ['多端自研专用客户端接入', 'iOS 配套 Nextin 应用'],
+    nodeRegions: '节点覆盖多地区线路，具体可用地区以客户端实时列表为准。',
+    lineSummary: '官方资料标注采用专线与三网优化架构，实际晚高峰表现本站未实测。',
+    clientCompatibility: 'Windows、macOS 与 Android 端提供快狸自研专用客户端；iOS 端配套使用第三方应用 Nextin（App Store 开发者登记为 NEXTIN INC），安装与登录路径清晰，减少跨应用手动复制配置的繁琐流程。',
+    aiAndStreaming: 'AI 工具与流媒体可用性随地区和节点实时变动，本站未进行独立实测。',
+    summary: '主打多端简化接入体验的服务商，现行起步价为 15 元起；桌面与 Android 端采用自研专用客户端，iOS 端配套使用 App Store 官方渠道的第三方应用 Nextin，降低新手配置门槛。',
     promoHighlights: [
-      '2023 年开业，入门门槛低至 12元/月 100GB 或 8元/66GB 年付轻量包',
-      '提供 狸王-永久不限时套餐 99元/100GB，适合低频备用',
-      'VLESS 协议 + IEPL 专线 + 三网优化 + 智能负载均衡',
-      '不限制同时使用客户端数量，支持多设备自由在线，提供自研客户端',
-      '提供优惠码 kl888',
+      '现行起步价 15 元起（具体流量与周期以官网套餐页实时显示为准）',
+      'Windows、macOS、Android 提供自研专用客户端，开箱即用、减少手动配置',
+      'iOS 端通过 App Store 官方渠道配套使用第三方应用 Nextin（NEXTIN INC）',
+      '统一的账户与设备权限管理，减少敏感连接信息跨应用反复复制',
     ],
     limitations: [
-      '本站未对快狸各地区节点进行独立长期测速，实际晚高峰表现与解锁状态需月付实测验证。',
-      '多设备同时在线仍需遵守服务商常规公平使用条款，避免异常共享账号。',
+      '15 元起对应的具体流量配额、计费周期与折扣条件尚未进一步确认，不参与按月均价或单 GB 成本排序。',
+      '本站未对快狸各地区节点进行独立测速，实际连接表现建议小额体验验证。',
     ],
-    suitableFor: ['多设备同时在线用户', '关注 VLESS 与 IEPL 专线的用户', '需要月付小包或 99 元不限时备用的用户'],
+    suitableFor: ['希望免去复杂手动配置的电脑与手机多设备用户', '看重官方渠道下载与账户统一管理的新手用户'],
     isTopSix: true,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于最新站主核实口径与公开服务说明整理（2026-12-23）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 2,
@@ -81,8 +85,8 @@ export const BRANDS: BrandItem[] = [
     slug: 'jilianyun',
     name: '极连云',
     affUrl: 'https://haozevpn02.jlyvipaff.com/#/?code=PeduYWnr',
-    couponCode: 'jly888',
-    couponNote: '原始资料同时记录小写 jly888 与大写 JLY888，结算时请核对大小写适用性。',
+    couponCode: null,
+    couponNote: '历史整理的折扣码存在大小写口径差异，当前暂缓展示，请以官网结账页为准。',
     entryPlanName: '基础入门月付套餐',
     entryPriceText: '18元/月 100GB',
     entryPriceNum: 18,
@@ -96,10 +100,10 @@ export const BRANDS: BrandItem[] = [
     lineSummary: '公开资料未披露底层中转/专线细节，待核实。',
     clientCompatibility: '常规订阅制服务可接入 v2rayN、Clash Verge Rev、Shadowrocket 等主流客户端（以面板导出格式为准）。',
     aiAndStreaming: '未公开声明具体解锁列表，本站未实测。',
-    summary: '入门价格 18 元/月提供 100GB 流量的订阅服务商，支持优惠码 jly888 / JLY888，适合需要标准百 G 月付配额的用户。',
+    summary: '入门价格 18 元/月提供 100GB 流量的订阅服务商，适合需要标准百 G 月付配额的用户。',
     promoHighlights: [
       '入门套餐 18元/月 100GB，标称单价约 ¥0.180/GB',
-      '提供优惠码 jly888（JLY888）',
+      '入门月付档位清晰，具体折扣以官网结算页为准',
     ],
     limitations: [
       '公开资料仅包含基础价格、流量与优惠码，开业时间、线路架构与节点地区待官网核实。',
@@ -107,8 +111,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['预算 20 元以内月付用户', '常规日常检索与资料查阅'],
     isTopSix: true,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 3,
@@ -116,8 +120,8 @@ export const BRANDS: BrandItem[] = [
     slug: 'guangnianti',
     name: '光年梯',
     affUrl: 'https://1579.gntaff.com/#/?code=PzvG9uPl',
-    couponCode: 'gnt80',
-    couponNote: '原始资料同时记录小写 gnt80 与大写 GNT80。',
+    couponCode: null,
+    couponNote: '历史整理的折扣码存在口径差异，当前暂缓展示。',
     entryPlanName: '基础入门月付套餐',
     entryPriceText: '18元/月 110GB',
     entryPriceNum: 18,
@@ -141,8 +145,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['18 元档位追求略多流量配额的月付用户'],
     isTopSix: true,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 4,
@@ -151,7 +155,7 @@ export const BRANDS: BrandItem[] = [
     name: '大佬云',
     affUrl: 'https://liu01.dalaoyunaff.com/#/?code=2t5G89x2',
     couponCode: 'dly88',
-    couponNote: '优惠码 dly88 来自资料文末补充清单。',
+    couponNote: '优惠码 dly88 以官网结算页实际抵扣为准。',
     entryPlanName: '入门套餐',
     entryPriceText: '19.9元/月',
     entryPriceNum: 19.9,
@@ -176,8 +180,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['寻找 20 元以内月付选项并自行核实官网套餐细节的用户'],
     isTopSix: true,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 5,
@@ -211,8 +215,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['17 元档高性价比月付用户', '需要 247GB 大容量一次性永久备用的用户'],
     isTopSix: true,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 6,
@@ -243,8 +247,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['20 元预算档常规月付用户'],
     isTopSix: true,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 7,
@@ -275,8 +279,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['每月消耗 100–160GB 流量的常规用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 8,
@@ -285,8 +289,8 @@ export const BRANDS: BrandItem[] = [
     name: 'EdgeNova',
     aliases: ['edgenova'],
     affUrl: 'https://everett7623.edgenovaaff.cc/#/register?code=tT3McfnN',
-    couponCode: 'xk808',
-    couponNote: '主段标注暂无，文末补充清单提供优惠码 xk808，购买时请以官网实际抵扣为准。',
+    couponCode: null,
+    couponNote: '不同来源对优惠码记录存在冲突，当前暂缓展示，以官网实时优惠为准。',
     entryPlanName: '基础入门月付套餐',
     entryPriceText: '20元/月 100GB',
     entryPriceNum: 20,
@@ -300,7 +304,7 @@ export const BRANDS: BrandItem[] = [
     lineSummary: '线路架构详情未披露。',
     clientCompatibility: '支持常规 V2Ray/Clash 客户端导入。',
     aiAndStreaming: '解锁状态未标注，本站未实测。',
-    summary: '入门定价 20 元/月 100GB 的标准订阅服务，补充优惠码为 xk808，适合常规个人多场景使用。',
+    summary: '入门定价 20 元/月 100GB 的标准订阅服务，适合常规个人多场景使用。',
     promoHighlights: [
       '20元/月 100GB 标准档位',
       '补充优惠码：xk808',
@@ -310,8 +314,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['20 元档标准百 G 月付用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 9,
@@ -319,8 +323,9 @@ export const BRANDS: BrandItem[] = [
     slug: 'liulianyun',
     name: '榴莲云',
     affUrl: 'http://853vip01.liulianyunaff.com/#/?code=3fXIMN8g',
+    suspendOutbound: true,
     couponCode: 'll88',
-    couponNote: '保留原始 http:// 推广入口链接不作静默改写；优惠码 ll88 来自文末补充清单。',
+    couponNote: '当前官方入口协议待安全核验，暂缓直接跳转；公开折扣码 ll88 建议待安全入口恢复后于官网核验。',
     entryPlanName: '小榴莲',
     entryPriceText: '24元/月 140GB',
     entryPriceNum: 24,
@@ -344,8 +349,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['需要 140GB 左右月付流量的用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 10,
@@ -353,8 +358,8 @@ export const BRANDS: BrandItem[] = [
     slug: 'shanyue',
     name: '闪跃',
     affUrl: 'https://jielun0227.flashleapaff.com/#/?code=uyTPETiU',
-    couponCode: 'kuaili',
-    couponNote: '优惠码 kuaili 来自资料文末补充清单（第 150 行）。',
+    couponCode: null,
+    couponNote: '历史记录的优惠码存在跨品牌口径冲突，当前已暂停展示。',
     entryPlanName: '闪动 (Flicker)',
     entryPriceText: '¥24.00/月 150GB',
     entryPriceNum: 24,
@@ -368,18 +373,18 @@ export const BRANDS: BrandItem[] = [
     lineSummary: '线路细节未在公开资料中披露。',
     clientCompatibility: '支持主流代理客户端导入。',
     aiAndStreaming: '未披露具体解锁状态，本站未实测。',
-    summary: '入门套餐“闪动 (Flicker)”定价 ¥24.00/月含 150GB 流量，折合每 GB ¥0.160，补充优惠码为 kuaili。',
+    summary: '入门套餐“闪动 (Flicker)”定价 ¥24.00/月含 150GB 流量，折合每 GB ¥0.160。',
     promoHighlights: [
       '闪动 (Flicker) ¥24.00/月 150GB',
-      '提供优惠码 kuaili',
+      '24 元/月 150GB 标准月付方案',
     ],
     limitations: [
       '开业时间与线路详情未披露，本站未实测。',
     ],
     suitableFor: ['25 元以内 150GB 月付需求用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 11,
@@ -410,8 +415,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['中等月度流量需求的个人用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 12,
@@ -443,8 +448,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['低频查资料用户', '需要长期备用节点的用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 13,
@@ -475,8 +480,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['预算 30 元档并优先关注中端方案的用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 14,
@@ -485,7 +490,7 @@ export const BRANDS: BrandItem[] = [
     name: '云界线',
     affUrl: 'https://youxia01.yunjiexianaff.com/#/?code=EEtGfjWP',
     couponCode: 'yjx888',
-    couponNote: '优惠码 yjx888 来自资料文末补充清单。',
+    couponNote: '优惠码 yjx888 以官网结算页实际抵扣为准。',
     entryPlanName: '云界线·性价包',
     entryPriceText: '19.88元/月 100GB',
     entryPriceNum: 19.88,
@@ -509,8 +514,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['20 元以内百 G 月付用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 15,
@@ -542,8 +547,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['高流量性价比敏感型月付用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 16,
@@ -574,8 +579,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['标准 20 元/100GB 月付用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 17,
@@ -584,7 +589,7 @@ export const BRANDS: BrandItem[] = [
     name: '环球梯',
     affUrl: 'https://123pps01.huanqiutiaff.com/#/?code=ah9JbqpX',
     couponCode: 'hq66',
-    couponNote: '优惠码 hq66 来自资料文末补充清单。',
+    couponNote: '优惠码 hq66 以官网结算页实际抵扣为准。',
     entryPlanName: '环球轻享',
     entryPriceText: '19元/月 120GB',
     entryPriceNum: 19,
@@ -608,8 +613,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['19 元档需要 120GB 流量的用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 18,
@@ -640,8 +645,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['20 元预算需要 130GB 流量的日常用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 19,
@@ -673,8 +678,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['25 元档 150GB 常规月付用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 20,
@@ -705,8 +710,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['24 元档中度流量用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 21,
@@ -739,8 +744,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['偏好 2020 年老牌运营背景与 VLESS 协议的用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 22,
@@ -775,8 +780,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['看重老牌背景与企业级专线定位的用户', '需要多种套餐周期选择的用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 23,
@@ -807,8 +812,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['25 元预算需要 200GB 大流量的用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 24,
@@ -817,7 +822,7 @@ export const BRANDS: BrandItem[] = [
     name: '神行加速',
     affUrl: 'https://fugui0077.shenxingaff.com/#/?code=ah9JbqpX',
     couponCode: 'sx0077',
-    couponNote: '优惠码 sx0077 来自资料文末补充清单。',
+    couponNote: '优惠码 sx0077 以官网结算页实际抵扣为准。',
     entryPlanName: '神行 · 性价比包',
     entryPriceText: '19.88元/月 100GB',
     entryPriceNum: 19.88,
@@ -841,8 +846,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['20 元以内百 G 月付用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 25,
@@ -850,8 +855,8 @@ export const BRANDS: BrandItem[] = [
     slug: 'sujie',
     name: '速界',
     affUrl: 'https://lqy001.speedworldaff.com/#/?code=ysM6ozIh',
-    couponCode: 'sujie888',
-    couponNote: '主段标注暂无，文末补充清单提供优惠码 sujie888。',
+    couponCode: null,
+    couponNote: '不同来源对优惠码记录存在冲突，当前暂缓展示，以官网实时优惠为准。',
     entryPlanName: '基础入门月付套餐',
     entryPriceText: '25元/月 150GB',
     entryPriceNum: 25,
@@ -875,8 +880,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['25 元档 150GB 月付用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 26,
@@ -907,8 +912,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['25 元档位月付备选'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 27,
@@ -917,7 +922,7 @@ export const BRANDS: BrandItem[] = [
     name: '闪电鼠',
     affUrl: 'https://eothvip01.shandianshuaff.com/#/?code=kfF5SFIV',
     couponCode: 'sd88',
-    couponNote: '优惠码 sd88 来自资料文末补充清单。',
+    couponNote: '优惠码 sd88 以官网结算页实际抵扣为准。',
     entryPlanName: '闪电鼠 · 性价版',
     entryPriceText: '19.88元/月 100GB',
     entryPriceNum: 19.88,
@@ -941,8 +946,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['20 元以内百 G 月付用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 28,
@@ -973,8 +978,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['20 元档需要 120GB 流量的用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 29,
@@ -983,7 +988,7 @@ export const BRANDS: BrandItem[] = [
     name: '飞猫',
     affUrl: 'https://flycat1.flycatvipaff.cc//#/?code=8WRuZkm8',
     couponCode: 'flycat888',
-    couponNote: '保留原始链接中的双斜杠格式（//#/?code=8WRuZkm8）不作擅自修改。',
+    couponNote: '优惠码 flycat888 结账前请在官网核对是否适用于所选周期。',
     foundedYear: '2023',
     entryPlanName: '飞猫 · 星耀版',
     entryPriceText: '¥25.00/月 150GB',
@@ -1008,8 +1013,8 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['关注 IEPL 专线且预算 25 元/月的用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
   {
     rank: 30,
@@ -1041,17 +1046,18 @@ export const BRANDS: BrandItem[] = [
     ],
     suitableFor: ['已有主力机场、需要大容量长期备用的用户'],
     isTopSix: false,
-    dataSourceNote: '《00机场品牌信息31.txt》原始资料快照（2026-12-06）',
-    updatedAt: '2026-12-07',
+    dataSourceNote: '基于公开套餐页面与服务说明整理（2026-12）',
+    updatedAt: '2026-12-23',
   },
 ];
 
 export const TOP_SIX_BRANDS = BRANDS.filter((b) => b.isTopSix);
 
 export function getBrandPageMeta(brand: BrandItem) {
-  const perGb = brand.entryTrafficGb
-    ? `¥${(brand.entryPriceNum / brand.entryTrafficGb).toFixed(3)}/GB`
-    : '待官网核实';
+  const perGb =
+    brand.entryTrafficGb && brand.billingType !== 'pending'
+      ? `¥${(brand.entryPriceNum / brand.entryTrafficGb).toFixed(3)}/GB`
+      : '待官网核实';
   const couponTag = brand.couponCode ? `优惠码 ${brand.couponCode}` : '';
   const hasIepl = brand.lineSummary.includes('IEPL') || brand.lineSummary.includes('专线');
   const hasVless = brand.protocols.some((p) => p.includes('VLESS'));
@@ -1059,7 +1065,10 @@ export function getBrandPageMeta(brand: BrandItem) {
   let pageTitle = '';
   let pageH1 = '';
 
-  if (brand.billingType === 'onetime') {
+  if (brand.clientMode === 'dedicated' || brand.billingType === 'pending') {
+    pageTitle = `${brand.name}怎么样？${brand.entryPriceNum}元起、自研多端客户端与iOS配套Nextin说明`;
+    pageH1 = `${brand.name}品牌档案：${brand.entryPriceNum}元起与多端专用客户端接入评估`;
+  } else if (brand.billingType === 'onetime') {
     pageTitle = `${brand.name}机场怎么样？${brand.entryPriceText}不限时流量包与资料评估`;
     pageH1 = `${brand.name} 品牌档案：${brand.entryPlanName}（${brand.entryPriceText}）与长期备用评估`;
   } else if (brand.hasOnetimePlan && brand.onetimePlanText) {
@@ -1072,38 +1081,32 @@ export function getBrandPageMeta(brand: BrandItem) {
     pageH1 = `${brand.name} 品牌档案：${brand.foundedYear}年专线定位与${brand.entryPriceText}套餐评估`;
   } else if (brand.entryTrafficGb === null) {
     const extra = couponTag ? `与${couponTag}` : hasVless ? '与VLESS协议支持' : '与官网参数核查';
-    pageTitle = `${brand.name}机场评测与档案：${brand.entryPriceText}${extra}（未标明流量核查）`;
+    pageTitle = `${brand.name}机场评测与档案：${brand.entryPriceText}${extra}（流量上限待核实）`;
     pageH1 = `${brand.name} 品牌档案与资料核查：${brand.entryPriceText}（流量上限待核实）`;
   } else if (brand.couponCode) {
-    pageTitle = `${brand.name}机场评测与优惠码：${brand.entryPriceText}、${brand.couponCode}折扣与订阅指南`;
+    pageTitle = `${brand.name}机场评测与优惠码：${brand.entryPriceText}、${brand.couponCode}折扣与选购参考`;
     pageH1 = `${brand.name} 机场档案：${brand.entryPlanName}（${brand.entryPriceText}）与优惠码 ${brand.couponCode}`;
   } else {
     pageTitle = `${brand.name}机场评测与品牌档案：${brand.entryPriceText}（${perGb}）套餐与兼容说明`;
     pageH1 = `${brand.name} 品牌档案与资料评估：${brand.entryPlanName}（${brand.entryPriceText}）`;
   }
 
-  const lineNote = hasIepl
-    ? '标注专线定位'
-    : brand.foundedYear
-      ? `${brand.foundedYear}年公开记录`
-      : '资料型建档';
-  const couponSentence = brand.couponCode ? `，优惠码 ${brand.couponCode}` : '，暂无公开优惠码';
-  const trafficSentence = brand.entryTrafficGb ? `（约 ${perGb}）` : '（公开资料未标明流量 GB 数）';
-  const pageDesc = `${brand.name}（${brand.archiveId}，${lineNote}）品牌档案：入门套餐 ${brand.entryPlanName} ${brand.entryPriceText}${trafficSentence}${couponSentence}。整理协议支持、客户端兼容与商业披露，明确标注未实测边界。`;
+  let pageDesc = '';
+  if (brand.slug === 'kuaili') {
+    pageDesc = `快狸（${brand.archiveId}）品牌档案：现行价格 15 元起（具体流量与周期以官网为准），重点介绍 Windows/macOS/Android 自研专用客户端与 iOS 端第三方配套应用 Nextin 的接入特点及选购核查要点。`;
+  } else {
+    const couponSentence = brand.couponCode ? `，公开优惠码 ${brand.couponCode}` : '，当前未展示有效优惠码';
+    const trafficSentence = brand.entryTrafficGb ? `（约 ${perGb}）` : '（流量上限待官网确认）';
+    pageDesc = `${brand.name}（${brand.archiveId}）品牌档案与资料型评估：入门参考 ${brand.entryPriceText}${trafficSentence}${couponSentence}。整理套餐计费结构、客户端接入方式、购买前核查项与未实测边界。`;
+  }
 
-  const jsonLd = {
+  const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: `${brand.name} 机场订阅服务`,
-    description: brand.summary,
+    '@type': 'WebPage',
+    name: pageTitle,
+    description: pageDesc,
     url: `https://v2rayjichang.homes/brands/${brand.slug}/`,
-    offers: {
-      '@type': 'Offer',
-      price: brand.entryPriceNum,
-      priceCurrency: 'CNY',
-      url: brand.affUrl,
-      availability: 'https://schema.org/InStock',
-    },
+    dateModified: brand.updatedAt,
   };
   return { perGb, pageTitle, pageH1, pageDesc, jsonLd };
 }

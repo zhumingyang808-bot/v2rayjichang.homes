@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { BRANDS } from '../data/brands';
+import AffLink from '../components/AffLink.astro';
 import { SITE_META } from '../data/navigation';
 
 const jsonLd = {
@@ -19,14 +20,14 @@ const jsonLd = {
 
 <BaseLayout
   title="2026 V2Ray机场排行榜：30家机场套餐价格、流量与优惠码对照表"
-  description="完整对照 30 家 V2Ray 机场入门价格、月付/不限时流量、单 GB 成本、优惠码与协议支持；前六名为固定重点推荐，第 7–30 名为固定随机展示，非性能测试排名。"
+  description="横向对照 30 家 V2Ray 机场与专用客户端服务商的入门价格、月付/不限时流量、计费周期与可核实优惠码；前六名为合作推荐顺位，第 7–30 名为常规目录展示，非性能测试排名。"
   jsonLd={jsonLd}
 >
   <section class="atlas-dark page-head">
     <div class="container">
       <div class="breadcrumb mono"><a href="/">首页</a> / <a href="/airports/">机场推荐</a> / <span>30家排行榜</span></div>
       <h1>2026 V2Ray 机场排行榜与 30 家套餐价格对照表</h1>
-      <p class="head-desc">前六名（快狸、极连云、光年梯、大佬云、光速云、暮光加速）为固定推荐顺位；第七名以后为固定随机展示，并非本站性能测试排名。更多筛选功能请前往 <a href="/airports/" style="color:var(--color-accent);">机场推荐栏目首页</a>。</p>
+      <p class="head-desc">前六名（快狸、极连云、光年梯、大佬云、光速云、暮光加速）为合作推荐顺位；第七名以后为常规目录展示顺位，并非本站性能测试排名。更多筛选与选型说明请前往 <a href="/airports/" style="color:var(--color-accent);">机场推荐栏目首页</a>。</p>
     </div>
   </section>
 
@@ -62,7 +63,7 @@ const jsonLd = {
                 </td>
                 <td style="display:flex;gap:0.35rem;">
                   <a href={`/brands/${b.slug}/`} class="btn btn-outline btn-xs">档案</a>
-                  <a href={b.affUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="btn btn-primary btn-xs">官网</a>
+                  <AffLink brand={b} label="官网" className="btn btn-primary btn-xs" />
                 </td>
               </tr>
             ))}

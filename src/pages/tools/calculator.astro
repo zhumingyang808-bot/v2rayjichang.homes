@@ -1,20 +1,35 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { BRANDS } from '../../data/brands';
+import { SITE_META } from '../../data/navigation';
 
-const comparableBrands = BRANDS.filter((b) => b.entryTrafficGb !== null);
+const monthlyBrands = BRANDS.filter(
+  (b) => (b.billingType === 'monthly' || b.billingType === 'hybrid') && b.entryTrafficGb !== null
+);
+const onetimeBrands = BRANDS.filter((b) => b.billingType === 'onetime' && b.entryTrafficGb !== null);
+const pendingBrands = BRANDS.filter((b) => b.billingType === 'pending' || b.entryTrafficGb === null);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: '机场套餐性价比计算器：每GB真实单价与节点倍率折算工具',
+  description: '区分月付、季付、年付、一次性流量包与周期待核方案，精确计算折后实付总额、周期流量与每 GB 真实可用成本。',
+  url: `${SITE_META.domain}/tools/calculator/`,
+  dateModified: '2026-12-23',
+};
 ---
 
 <BaseLayout
   title="机场套餐性价比计算器：每GB真实单价与节点倍率折算工具"
-  description="免费在线计算 V2Ray 机场套餐每 GB 真实单价、节点倍率折算与月付 vs 不限时方案对比，帮您识别虚标流量与高倍率套餐。"
+  description="免费在线区分月付、季付、年付、一次性流量包与周期待核方案，结合实际支付金额、流量周期与节点倍率精确算出每 GB 真实可用成本，帮新手避开年付折算价与高倍率流量陷阱。"
+  jsonLd={jsonLd}
 >
   <section class="atlas-dark page-banner">
     <div class="container">
       <div class="breadcrumb mono"><a href="/">首页</a> / <span>性价比测算</span></div>
       <h1>机场套餐性价比计算器：每 GB 真实单价与倍率折算</h1>
       <p class="banner-desc">
-        表面标价低不等于实际便宜。输入套餐金额、标称流量、折扣率与常用节点倍率，即可算出每 GB 真实可用成本。
+        严格区分月付、季付、年付、一次性流量包与周期待核方案，绝不把年付折算价当成可按月支付的费用，也不把一次性总流量当成每月重置流量。
       </p>
     </div>
   </section>
@@ -24,54 +39,72 @@ const comparableBrands = BRANDS.filter((b) => b.entryTrafficGb !== null);
       <div class="calc-panel">
         <h2>自定义套餐精算</h2>
         <div class="form-grid">
+          <label class="full-span">
+            <span>计费类型（决定实付门槛与流量重置逻辑）</span>
+            <select id="calc-cycle">
+              <option value="monthly" selected>月付（按月支付，每月重置流量）</option>
+              <option value="quarterly">季付（一次付 3 个月，按月重置流量）</option>
+              <option value="yearly">年付（一次付 12 个月，按月重置流量）</option>
+              <option value="onetime">一次性流量包（一次买断总流量，不按月重置）</option>
+              <option value="pending">计费周期或流量待核实（暂停单 GB 推算）</option>
+            </select>
+          </label>
           <label>
-            <span>套餐标价（人民币/元）</span>
+            <span>当次标价（人民币/元，填整周期实付标价）</span>
             <input type="number" id="calc-price" value="18" min="1" step="0.1" />
           </label>
           <label>
-            <span>标称流量（GB）</span>
+            <span id="gb-label">每月标称流量（GB）</span>
             <input type="number" id="calc-gb" value="100" min="1" step="1" />
           </label>
           <label>
-            <span>优惠码折扣（例如 8 折填 0.8，无折扣填 1）</span>
-            <input type="number" id="calc-discount" value="0.85" min="0.1" max="1" step="0.05" />
+            <span>已核实折扣率（无折扣填 1，9 折填 0.9）</span>
+            <input type="number" id="calc-discount" value="1" min="0.1" max="1" step="0.05" />
           </label>
           <label>
-            <span>常用节点平均倍率（如 1x / 1.5x / 2x）</span>
+            <span>常用节点平均倍率（如 1 / 1.5 / 2）</span>
             <input type="number" id="calc-multiplier" value="1" min="0.1" step="0.1" />
           </label>
         </div>
 
         <div class="result-cards">
           <div class="res-box">
-            <span class="res-label">折后实付金额</span>
-            <strong class="res-val mono" id="res-paid">¥15.30</strong>
+            <span class="res-label">当次实付总额</span>
+            <strong class="res-val mono" id="res-paid">¥18.00</strong>
           </div>
           <div class="res-box">
-            <span class="res-label">折算可用流量</span>
+            <span class="res-label" id="res-monthly-label">计费周期说明</span>
+            <strong class="res-val mono" id="res-monthly">按月支付</strong>
+          </div>
+          <div class="res-box">
+            <span class="res-label" id="res-gb-label">折算可用总流量</span>
             <strong class="res-val mono" id="res-real-gb">100.0 GB</strong>
           </div>
           <div class="res-box highlight">
             <span class="res-label">真实每 GB 成本</span>
-            <strong class="res-val mono" id="res-per-gb">¥0.153 / GB</strong>
+            <strong class="res-val mono" id="res-per-gb">¥0.180 / GB</strong>
           </div>
+        </div>
+
+        <div class="formula-box mono" id="formula-preview">
+          计算公式：实付 ¥18.00 ÷ (100 GB ÷ 1x) = ¥0.180 / GB
         </div>
       </div>
 
       <div class="calc-panel">
-        <h2>已收录品牌入门单价参考（按标称流量）</h2>
+        <h2>已确认月付套餐单价对照（仅含明确标明月流量）</h2>
         <div class="mini-table-wrap">
           <table class="mini-table">
             <thead>
               <tr>
                 <th>品牌</th>
-                <th>入门套餐</th>
-                <th>标称单价</th>
+                <th>月付入门</th>
+                <th>1x 标称单价</th>
                 <th>优惠码</th>
               </tr>
             </thead>
             <tbody>
-              {comparableBrands.slice(0, 14).map((b) => (
+              {monthlyBrands.slice(0, 14).map((b) => (
                 <tr>
                   <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
                   <td class="mono">{b.entryPriceText}</td>
@@ -82,8 +115,42 @@ const comparableBrands = BRANDS.filter((b) => b.entryTrafficGb !== null);
             </tbody>
           </table>
         </div>
-        <p style="margin-top:0.85rem;font-size:0.84rem;color:var(--text-subtle);">
-          延伸阅读：<a href="/guides/pricing-multiplier-guide/">《机场套餐价格、流量倍率与不限时方案精算指南》</a>
+
+        <h3 class="sub-head">一次性不限时流量包独立对照（非月付重置）</h3>
+        <div class="mini-table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>品牌</th>
+                <th>一次性买断方案</th>
+                <th>1x 买断单价</th>
+              </tr>
+            </thead>
+            <tbody>
+              {onetimeBrands.map((b) => (
+                <tr>
+                  <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+                  <td class="mono">{b.entryPriceText}</td>
+                  <td class="mono">¥{(b.entryPriceNum / (b.entryTrafficGb || 1)).toFixed(3)}/GB</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p class="pending-note">
+          <strong>未纳入单 GB 排名的待核实项（{pendingBrands.length} 家）：</strong>
+          {pendingBrands.map((b, i) => (
+            <>
+              <a href={`/brands/${b.slug}/`}>{b.name}（{b.entryPriceText}）</a>{i < pendingBrands.length - 1 ? '、' : ''}
+            </>
+          ))}
+          。以上方案因流量上限或计费周期尚待官网核实，不参与每 GB 成本排序。
+        </p>
+
+        <p class="ext-links">
+          延伸阅读：<a href="/guides/pricing-multiplier-guide/">《机场套餐价格与倍率精算指南》</a> ·
+          <a href="/wiki/how-to-compare-cheap-v2ray-plans/">《便宜V2Ray机场怎么比较套餐》</a>
         </p>
       </div>
     </div>
@@ -91,36 +158,102 @@ const comparableBrands = BRANDS.filter((b) => b.entryTrafficGb !== null);
 </BaseLayout>
 
 <script>
+  const cycleEl = document.getElementById('calc-cycle');
   const priceEl = document.getElementById('calc-price');
   const gbEl = document.getElementById('calc-gb');
   const discEl = document.getElementById('calc-discount');
   const multEl = document.getElementById('calc-multiplier');
+
+  const gbLabelEl = document.getElementById('gb-label');
   const paidEl = document.getElementById('res-paid');
+  const monthlyLabelEl = document.getElementById('res-monthly-label');
+  const monthlyEl = document.getElementById('res-monthly');
+  const resGbLabelEl = document.getElementById('res-gb-label');
   const realGbEl = document.getElementById('res-real-gb');
   const perGbEl = document.getElementById('res-per-gb');
+  const formulaEl = document.getElementById('formula-preview');
 
   function updateCalc() {
     if (
+      !(cycleEl instanceof HTMLSelectElement) ||
       !(priceEl instanceof HTMLInputElement) ||
       !(gbEl instanceof HTMLInputElement) ||
       !(discEl instanceof HTMLInputElement) ||
       !(multEl instanceof HTMLInputElement)
     ) return;
+
+    const cycle = cycleEl.value;
     const price = Math.max(0.01, parseFloat(priceEl.value) || 0);
     const gb = Math.max(1, parseFloat(gbEl.value) || 1);
     const disc = Math.min(1, Math.max(0.1, parseFloat(discEl.value) || 1));
     const mult = Math.max(0.1, parseFloat(multEl.value) || 1);
 
+    if (cycle === 'pending') {
+      if (gbLabelEl) gbLabelEl.textContent = '标称流量（待官网核实）';
+      if (paidEl) paidEl.textContent = `¥${price.toFixed(2)} 起`;
+      if (monthlyLabelEl) monthlyLabelEl.textContent = '计费周期状态';
+      if (monthlyEl) monthlyEl.textContent = '周期待核实';
+      if (resGbLabelEl) resGbLabelEl.textContent = '可用流量';
+      if (realGbEl) realGbEl.textContent = '待官网确认';
+      if (perGbEl) perGbEl.textContent = '不作推算';
+      if (formulaEl) formulaEl.textContent = '提示：计费周期或流量上限未确认的套餐，不计算单 GB 成本，请先核实官网结算页。';
+      return;
+    }
+
     const paid = price * disc;
-    const realGb = gb / mult;
-    const perGb = paid / realGb;
+    let months = 1;
+    let totalGb = gb;
+
+    if (cycle === 'monthly') {
+      months = 1;
+      totalGb = gb;
+      if (gbLabelEl) gbLabelEl.textContent = '每月标称流量（GB）';
+      if (monthlyLabelEl) monthlyLabelEl.textContent = '月均实付参考';
+      if (monthlyEl) monthlyEl.textContent = `¥${paid.toFixed(2)} / 月`;
+      if (resGbLabelEl) resGbLabelEl.textContent = '当月折算可用流量';
+    } else if (cycle === 'quarterly') {
+      months = 3;
+      totalGb = gb * 3;
+      if (gbLabelEl) gbLabelEl.textContent = '每月重置流量（GB）';
+      if (monthlyLabelEl) monthlyLabelEl.textContent = '折合月均（需一次付清）';
+      if (monthlyEl) monthlyEl.textContent = `¥${(paid / 3).toFixed(2)} / 月`;
+      if (resGbLabelEl) resGbLabelEl.textContent = '3 个月折算总可用流量';
+    } else if (cycle === 'yearly') {
+      months = 12;
+      totalGb = gb * 12;
+      if (gbLabelEl) gbLabelEl.textContent = '每月重置流量（GB）';
+      if (monthlyLabelEl) monthlyLabelEl.textContent = '折合月均（需一次年付）';
+      if (monthlyEl) monthlyEl.textContent = `¥${(paid / 12).toFixed(2)} / 月`;
+      if (resGbLabelEl) resGbLabelEl.textContent = '12 个月折算总可用流量';
+    } else if (cycle === 'onetime') {
+      months = 0;
+      totalGb = gb;
+      if (gbLabelEl) gbLabelEl.textContent = '买断总流量（GB，非每月）';
+      if (monthlyLabelEl) monthlyLabelEl.textContent = '流量重置方式';
+      if (monthlyEl) monthlyEl.textContent = '一次性不限时';
+      if (resGbLabelEl) resGbLabelEl.textContent = '一次性折算总可用流量';
+    }
+
+    const realTotalGb = totalGb / mult;
+    const perGb = paid / realTotalGb;
 
     if (paidEl) paidEl.textContent = `¥${paid.toFixed(2)}`;
-    if (realGbEl) realGbEl.textContent = `${realGb.toFixed(1)} GB`;
+    if (realGbEl) realGbEl.textContent = `${realTotalGb.toFixed(1)} GB`;
     if (perGbEl) perGbEl.textContent = `¥${perGb.toFixed(3)} / GB`;
+
+    if (formulaEl) {
+      if (cycle === 'onetime') {
+        formulaEl.textContent = `计算公式：一次性实付 ¥${paid.toFixed(2)} ÷ (总流量 ${totalGb} GB ÷ ${mult}x) = ¥${perGb.toFixed(3)} / GB`;
+      } else {
+        formulaEl.textContent = `计算公式：${months} 个月实付 ¥${paid.toFixed(2)} ÷ (${gb} GB × ${months}月 ÷ ${mult}x) = ¥${perGb.toFixed(3)} / GB`;
+      }
+    }
   }
 
-  [priceEl, gbEl, discEl, multEl].forEach((el) => el?.addEventListener('input', updateCalc));
+  [cycleEl, priceEl, gbEl, discEl, multEl].forEach((el) => {
+    el?.addEventListener('input', updateCalc);
+    el?.addEventListener('change', updateCalc);
+  });
   updateCalc();
 </script>
 
@@ -128,76 +261,48 @@ const comparableBrands = BRANDS.filter((b) => b.entryTrafficGb !== null);
   .page-banner { padding: 2.5rem 0; }
   .breadcrumb { font-size: 0.82rem; color: var(--color-muted); margin-bottom: 0.75rem; }
   .breadcrumb a { color: var(--color-accent); }
-  .page-banner h1 { margin: 0 0 0.75rem; font-size: clamp(1.6rem, 2.5vw, 2.15rem); }
-  .banner-desc { margin: 0; max-width: 72ch; color: var(--color-muted); }
-  .section { padding: 2.5rem 0; }
-  .calc-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    gap: 1.5rem;
-    align-items: start;
-  }
-  .calc-panel {
-    background-color: var(--color-surface);
+  .page-banner h1 { margin: 0 0 0.75rem; font-size: clamp(1.55rem, 2.5vw, 2.15rem); }
+  .banner-desc { margin: 0; max-width: 76ch; color: var(--color-muted); line-height: 1.75; }
+  .section { padding: 2.5rem 0 3.5rem; }
+  .calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem; align-items: start; }
+  .calc-panel { background-color: var(--color-surface); border: 1px solid var(--color-ink); border-radius: 0; padding: 1.5rem; min-width: 0; }
+  .calc-panel h2 { margin: 0 0 1.2rem; font-size: 1.15rem; border-bottom: 2px solid var(--color-ink); padding-bottom: 0.45rem; }
+  .sub-head { margin: 1.35rem 0 0.75rem; font-size: 1rem; color: var(--color-ink); }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.35rem; }
+  .form-grid .full-span { grid-column: 1 / -1; }
+  .form-grid label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.84rem; font-weight: 600; color: var(--color-ink-muted); }
+  .form-grid input, .form-grid select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.62rem 0.75rem;
     border: 1px solid var(--color-ink);
-    border-radius: var(--radius-sm);
-    padding: 1.5rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 0.94rem;
   }
-  .calc-panel h2 { margin: 0 0 1.25rem; font-size: 1.2rem; border-bottom: 2px solid var(--color-ink); padding-bottom: 0.4rem; }
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  .form-grid label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--color-ink-muted);
-  }
-  .form-grid input {
-    padding: 0.55rem 0.75rem;
-    border: 1px solid var(--color-ink);
-    border-radius: var(--radius-xs);
-    font-family: var(--font-mono);
-    font-size: 0.98rem;
-  }
-  .result-cards {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-  .res-box {
-    background-color: var(--color-paper);
-    border: 1px solid var(--color-ink);
-    border-radius: var(--radius-xs);
-    padding: 0.9rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.25rem;
-  }
-  .res-box.highlight {
-    background-color: var(--color-accent-soft);
-    border-color: var(--color-accent);
-  }
-  .res-label { font-size: 0.76rem; color: var(--color-ink-muted); }
-  .res-val { font-size: 1.15rem; color: var(--color-ink); }
+  .result-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .res-box { background: var(--color-paper); border: 1px solid var(--color-border-strong); padding: 0.85rem; }
+  .res-box.highlight { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
+  .res-label { display: block; font-size: 0.76rem; opacity: 0.82; margin-bottom: 0.3rem; }
+  .res-val { font-size: 1.12rem; }
+  .res-box.highlight .res-val { color: var(--color-accent); }
+  .formula-box { margin-top: 0.9rem; padding: 0.7rem 0.85rem; background: var(--color-paper-elevated); border: 1px dashed var(--color-ink); font-size: 0.8rem; color: var(--color-ink-soft); line-height: 1.6; }
+
   .mini-table-wrap { overflow-x: auto; }
   .mini-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  .mini-table th, .mini-table td {
-    padding: 0.55rem 0.65rem;
-    border-bottom: 1px solid var(--color-muted);
-    text-align: left;
-  }
-  .mini-table th { background-color: var(--color-paper); }
+  .mini-table th, .mini-table td { border-bottom: 1px solid var(--color-border-strong); padding: 0.52rem 0.5rem; text-align: left; }
+  .mini-table th { background: var(--color-paper); font-weight: 700; }
+  .mini-table a { color: var(--color-ink); font-weight: 600; }
+  .mini-table a:hover { color: var(--color-accent); }
+
+  .pending-note { margin: 1rem 0 0.65rem; padding: 0.75rem 0.9rem; background: var(--color-paper-elevated); border-left: 3px solid var(--color-accent); font-size: 0.83rem; line-height: 1.65; color: var(--color-ink-soft); }
+  .pending-note a { color: var(--color-ink); text-decoration: underline; }
+  .ext-links { margin: 0.65rem 0 0; font-size: 0.84rem; color: var(--color-ink-muted); }
+  .ext-links a { color: var(--color-accent); text-decoration: underline; }
+
   @media (max-width: 960px) {
     .calc-grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 560px) {
-    .form-grid, .result-cards { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
   }
 </style>

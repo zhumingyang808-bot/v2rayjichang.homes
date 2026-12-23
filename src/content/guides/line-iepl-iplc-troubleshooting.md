@@ -1,9 +1,9 @@
 ---
 title: '晚高峰稳定性、IEPL/IPLC 专线与中转节点排障指南'
-description: '解析公网中转与 IEPL/IPLC 内网专线的技术差异，并提供晚高峰延迟飙升、丢包与连接超时的系统化排查流程。'
+description: '晚上网页加载慢、节点频繁超时，怎样判断问题出在哪一段？按四步对照本地宽带、中转入口与海外落地表现，读懂 IEPL、IPLC 与公网中转的差别，帮你快速定位晚高峰卡顿和丢包原因。'
 category: '二级细分专题'
 tier: 'hub'
-updatedAt: '2026-12-07'
+updatedAt: '2026-12-23'
 readingTime: '11 分钟深读'
 keywords: ['IEPL 专线', 'IPLC 区别', '机场晚高峰卡顿', '节点连接超时', '网络排障']
 relatedLinks:

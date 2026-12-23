@@ -31,7 +31,7 @@ const wiki = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/wiki' }),
   schema: z.object({
     archiveCode: z.string(),
-    hub: z.enum(['v2ray', 'clients', 'tutorials', 'nodes', 'troubleshooting']),
+    hub: z.enum(['airports', 'v2ray', 'clients', 'tutorials', 'nodes', 'troubleshooting']),
     title: z.string(),
     seoTitle: z.string().optional(),
     description: z.string(),

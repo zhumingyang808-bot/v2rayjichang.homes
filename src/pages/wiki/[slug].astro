@@ -79,7 +79,7 @@ if (entry.data.faqs && entry.data.faqs.length > 0) {
 
       <article class="doc-body">
         <div class="answer-first-box">
-          <div class="af-label mono">ANSWER-FIRST · 核心结论速览</div>
+          <div class="af-label mono">核心结论速览</div>
           <p>{entry.data.answerFirst}</p>
           <div class="af-audience mono">适用人群：{entry.data.targetAudience}</div>
         </div>
@@ -139,7 +139,7 @@ if (entry.data.faqs && entry.data.faqs.length > 0) {
   .toc-box a { font-size: 0.84rem; color: var(--color-ink-muted); }
   .toc-box a:hover { color: var(--color-accent); }
   .toc-box li.depth-3 { padding-left: 0.8rem; font-size: 0.8rem; }
-  .doc-body { background: var(--color-surface); border: 1px solid var(--color-ink); padding: 2rem; }
+  .doc-body { background: var(--color-surface); border: 1px solid var(--color-ink); padding: 2rem; min-width: 0; overflow-wrap: anywhere; }
   .answer-first-box {
     background-color: var(--color-paper);
     border: 1px solid var(--color-ink);
@@ -167,7 +167,7 @@ if (entry.data.faqs && entry.data.faqs.length > 0) {
     color: var(--color-ink); font-weight: 600; font-size: 0.88rem;
   }
   @media (max-width: 960px) {
-    .doc-layout { grid-template-columns: 1fr; }
+    .doc-layout { grid-template-columns: minmax(0, 1fr); }
     .toc-box { position: static; }
   }
   @media (max-width: 640px) {

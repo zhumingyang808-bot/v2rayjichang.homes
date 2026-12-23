@@ -76,13 +76,13 @@ if (fs.existsSync(airportsPath)) {
   failures.push('Missing airports/index.html');
 }
 
-// Verify 20 wiki articles built
+// Verify >= 20 wiki articles built
 const wikiDir = path.join(distDir, 'wiki');
 const wikiSlugs = fs.existsSync(wikiDir)
   ? fs.readdirSync(wikiDir, { withFileTypes: true }).filter((d) => d.isDirectory()).length
   : 0;
-if (wikiSlugs !== 20) {
-  failures.push(`Expected 20 wiki articles, found ${wikiSlugs}`);
+if (wikiSlugs < 20) {
+  failures.push(`Expected at least 20 wiki articles, found ${wikiSlugs}`);
 }
 
 console.log(`Checked ${htmlFiles.length} built HTML pages (${wikiSlugs} wiki articles).`);

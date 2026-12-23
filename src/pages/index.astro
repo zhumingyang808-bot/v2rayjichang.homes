@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroAtlasMap from '../components/HeroAtlasMap.astro';
 import TopologyMap from '../components/TopologyMap.astro';
 import TransitDiagram from '../components/TransitDiagram.astro';
+import AffLink from '../components/AffLink.astro';
 import { BRANDS, TOP_SIX_BRANDS } from '../data/brands';
 import { SITE_META } from '../data/navigation';
 
@@ -127,11 +128,11 @@ const homeFaqs = [
   },
   {
     q: '排行榜前六名与第 7–30 名是怎么排列的？',
-    a: '前六名（快狸、极连云、光年梯、大佬云、光速云、暮光加速）为固定重点推荐顺序；第七名以后的顺序属于固定随机展示，并非本站性能测试排名。所有未经独立测速的品牌均明确标注“本站未实测”。',
+    a: '前六名（快狸、极连云、光年梯、大佬云、光速云、暮光加速）为合作推荐展示顺位；第七名以后为常规目录展示顺位，并非本站性能测试排名。所有未经独立测速的品牌均明确标注“本站未实测”。',
   },
   {
     q: '新手第一套客户端和订阅应该怎么搭配？',
-    a: 'Windows 推荐使用 v2rayN 或 Clash Verge Rev，iOS 推荐使用 Shadowrocket 或免费替代 Karing，Android 推荐使用 v2rayNG 或 Hiddify；初次购买机场建议优先选择月付小包（如 12–25 元/月）在本地晚高峰实测后再决定长期方案。',
+    a: 'Windows 推荐使用 v2rayN 或 Clash Verge Rev，iOS 推荐使用 Shadowrocket 或免费替代 Karing，Android 推荐使用 v2rayNG 或 Hiddify；部分服务商（如快狸）也提供专用客户端与 iOS 配套应用。初次购买建议优先选择小额入门方案在本地晚高峰实测后再决定长期方案。',
   },
   {
     q: '如何计算机场套餐的真实每 GB 成本？',
@@ -259,14 +260,7 @@ const jsonLd = [
           )}
           <div class="action-pair">
             <a href={`/brands/${leadBrand.slug}/`} class="btn btn-outline btn-sm">品牌档案</a>
-            <a
-              href={leadBrand.affUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              class="btn btn-primary btn-sm"
-            >
-              前往官网 ↗
-            </a>
+            <AffLink brand={leadBrand} label="前往官网 ↗" className="btn btn-primary btn-sm" />
           </div>
         </div>
       </div>
@@ -294,14 +288,7 @@ const jsonLd = [
             </div>
             <div class="ledger-links">
               <a href={`/brands/${b.slug}/`} class="text-link">档案 →</a>
-              <a
-                href={b.affUrl}
-                target="_blank"
-                rel="nofollow sponsored noopener noreferrer"
-                class="text-link text-link-accent"
-              >
-                官网 ↗
-              </a>
+              <AffLink brand={b} label="官网 ↗" className="text-link text-link-accent" />
             </div>
           </li>
         ))}
@@ -319,12 +306,14 @@ const jsonLd = [
         </div>
         <div class="head-links-row">
           <a href="/airports/" class="text-link">完整筛选排行榜 →</a>
+          <a href="/tools/client-compatibility/" class="text-link">客户端兼容查询 →</a>
+          <a href="/tools/error-lookup/" class="text-link">错误提示查询 →</a>
           <a href="/tools/calculator/" class="text-link text-link-accent">套餐倍率计算器 →</a>
         </div>
       </div>
 
       <p class="index-disclosure">
-        第 1–6 名为固定推荐顺序，<strong>第 7–30 名属于固定随机展示序列，并非本站性能测试排名</strong>。点击任意品牌名称可进入 17 项完整独立档案。
+        第 1–6 名为合作推荐顺位，<strong>第 7–30 名为常规目录展示顺位，并非本站性能测试排名</strong>。点击任意品牌名称可进入独立档案。
       </p>
 
       <div class="directory-groups">

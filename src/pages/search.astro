@@ -32,6 +32,24 @@ const searchIndex = [
     url: `/wiki/${w.id}/`,
     text: `${w.data.title} ${w.data.description} ${w.data.keywords.join(' ')}`.toLowerCase(),
   })),
+  {
+    type: '实用工具',
+    title: '机场套餐性价比与倍率精算器',
+    url: '/tools/calculator/',
+    text: '套餐价格 流量倍率 计算器 每gb单价 月付 年付 不限时'.toLowerCase(),
+  },
+  {
+    type: '实用工具',
+    title: 'V2Ray错误提示查询工具（中英文报错本地检索）',
+    url: '/tools/error-lookup/',
+    text: '错误提示 报错查询 subscription expired suspended timeout tls handshake 403 节点为空'.toLowerCase(),
+  },
+  {
+    type: '实用工具',
+    title: '客户端与系统兼容性查询工具',
+    url: '/tools/client-compatibility/',
+    text: '客户端兼容 windows macos linux android ios nextin 快狸自研 v2rayn v2rayng shadowrocket'.toLowerCase(),
+  },
 ];
 
 const indexJson = JSON.stringify(searchIndex);
